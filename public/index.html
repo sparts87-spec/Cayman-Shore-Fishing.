@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cayman Shore Fishing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Shore fishing conditions for Grand Cayman: best spot now, waves, wind, tide, rain and moon.">
+<meta name="theme-color" content="#007A85" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A4E57" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shore Fishing">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root { --ground:#007A85; --deep:#005560; --box:#00646F; --ink:#fff; --soft:#EAF7F8; --dim:#BFE3E7; --sea:#6FE9DA; --sun:#FFD23F; }
+@media (prefers-color-scheme: dark) { :root { --ground:#0A4E57; --deep:#06363D; --box:#0B4750; --ink:#F1F6F6; --soft:#BCD5D8; --dim:#B5D6DA; --sea:#5FDCCF; --sun:#FFCC33; } }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--deep); }
+body { font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--deep); -webkit-text-size-adjust: 100%; }
+main { max-width: 520px; margin: 0 auto; min-height: 100vh; background: var(--deep); }
+header { background: var(--ground); padding: calc(18px + env(safe-area-inset-top)) 20px 0; }
+.top { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.top h1 { font-size: 17px; font-weight: 500; color: var(--soft); flex: 1; }
+.star { color: var(--sun); font-size: 20px; line-height: 1; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.round { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); font-size: 20px; }
+.round:disabled { opacity: .5; }
+.hero { display: flex; align-items: flex-end; gap: 12px; padding: 4px 0 14px; }
+.hero .big { font-size: 52px; font-weight: 700; line-height: 1.05; }
+.hero .sub { color: var(--soft); font-size: 15px; margin-top: 2px; }
+.hero .side { margin-left: auto; text-align: right; font-size: 15px; }
+.hero .side b { display: block; font-weight: 600; }
+.hero .side span { color: var(--soft); }
+svg.tide { display: block; width: 100%; height: auto; background: var(--ground); }
+.hours { display: flex; justify-content: space-around; padding: 2px 13px 10px; color: var(--dim); font-size: 13px; }
+section { padding: 0 20px; }
+.kv { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; font-size: 15px; }
+.kv .k { color: var(--dim); flex: 0 0 auto; }
+.kv .v { margin-left: auto; text-align: right; font-weight: 600; }
+.kv .why { margin-left: auto; text-align: right; color: var(--dim); }
+.kv .word { font-weight: 700; }
+.links { display: flex; gap: 10px; padding: 12px 0 4px; }
+.pill { flex: 1; text-align: center; padding: 11px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); font-size: 15px; font-weight: 600; text-decoration: none; color: var(--ink); }
+.pill.fill { background: var(--sea); border-color: var(--sea); color: #06363D; }
+h2 { font-size: 13px; font-weight: 500; color: var(--dim); padding: 18px 0 4px; }
+.spot { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.1); }
+.spot .n { width: 22px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.spot .name { flex: 1; min-width: 0; }
+.spot .name small { display: block; color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.spot .r { font-size: 15px; }
+.spot.cur .name b, .spot.cur .r { font-weight: 700; }
+.spot b { font-weight: 400; }
+.box { background: var(--box); border-radius: 16px; padding: 12px; margin-top: 16px; }
+.box .cap { display: flex; justify-content: space-between; color: var(--dim); font-size: 13px; padding-bottom: 8px; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
+.bars i { flex: 1; background: var(--ink); opacity: .45; border-radius: 2px; min-height: 4px; }
+.bars i:first-child { opacity: 1; }
+footer { padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); color: var(--dim); font-size: 12px; }
+footer a { color: var(--dim); }
+.note { padding: 40px 20px; text-align: center; font-weight: 700; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="top"><span class="star" id="star" hidden aria-label="Best spot">★</span><h1 id="place">Grand Cayman</h1><button class="round" id="refresh" aria-label="Refresh">↻</button></div>
+    <div class="hero"><div><div class="big" id="wave">–</div><div class="sub" id="swell">Loading forecast</div></div><div class="side"><b id="wind"></b><span id="shore"></span></div></div>
+  </header>
+  <svg class="tide" id="tide" viewBox="0 0 360 96" preserveAspectRatio="none" role="img" aria-label="Tide today"></svg>
+  <div class="hours" aria-hidden="true"><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>
+  <section id="body"><p class="note" id="note">Loading forecast</p></section>
+  <footer>Open-water forecast, updated about every 30 minutes; a sheltered shore is calmer than the wave number. Coordinates are approximate. A guide only, not for navigation: check official marine warnings before you go. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
+</main>
+<script>
+"use strict";
+const ZONE = "America/Cayman", DAY = 86400000, OFF = 5 * 3600000; // Cayman is UTC-5 all year
+// Each spot: name, a GPS point on the shore, and the bearing that its coast faces (wind and waves from there come onshore).
+const SPOTS = [
+  { id: "gt", name: "George Town", lat: 19.2951, lon: -81.3838, face: 270 },
+  { id: "sb", name: "Smith Barcadere", lat: 19.2776, lon: -81.3908, face: 250 },
+  { id: "ss", name: "South Sound", lat: 19.2689, lon: -81.374, face: 180 },
+  { id: "sp", name: "Spotts Beach", lat: 19.274, lon: -81.314, face: 180 },
+  { id: "bt", name: "Bodden Town", lat: 19.279, lon: -81.252, face: 175 },
+  { id: "fs", name: "Frank Sound", lat: 19.299, lon: -81.177, face: 165 },
+  { id: "ee", name: "East End", lat: 19.2985, lon: -81.115, face: 135 },
+  { id: "co", name: "Colliers", lat: 19.335, lon: -81.088, face: 80 },
+  { id: "om", name: "Old Man Bay", lat: 19.3535, lon: -81.195, face: 0 },
+  { id: "rp", name: "Rum Point", lat: 19.3725, lon: -81.2715, face: 340 },
+  { id: "bk", name: "Barkers", lat: 19.388, lon: -81.36, face: 10 },
+  { id: "nw", name: "NW Point", lat: 19.3735, lon: -81.4195, face: 300 },
+  { id: "sm", name: "Seven Mile", lat: 19.3345, lon: -81.381, face: 270 },
+];
+const CARD = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"], TIER = ["Good", "Fair", "Poor", "Rough"];
+const card = deg => CARD[Math.round(deg / 22.5) % 16], toward = (from, face) => Math.cos((from - face) * Math.PI / 180);
+const $ = id => document.getElementById(id), ft = m => (m * 3.28084).toFixed(1) + " ft";
+const gps = p => Math.abs(p.lat).toFixed(3) + "°" + (p.lat >= 0 ? "N" : "S") + " " + Math.abs(p.lon).toFixed(3) + "°" + (p.lon >= 0 ? "E" : "W");
+const clock = ms => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE }).format(new Date(ms));
+const dayStart = now => Math.floor((now - OFF) / DAY) * DAY + OFF;
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+// The highs and lows of an hourly sea level (times in s, heights in m), each set between its hours by a parabola.
+function extremes(t, v) { const out = [];
+  for (let i = 1; i < v.length - 1; i++) { const a = v[i - 1], b = v[i], c = v[i + 1]; if (a == null || b == null || c == null) continue;
+    if ((b > a && b >= c) || (b < a && b <= c)) { const den = a - 2 * b + c, x = den ? Math.max(-0.5, Math.min(0.5, (a - c) / (2 * den))) : 0;
+      out.push({ t: Math.round((t[i] + x * 3600) * 1000), v: b - (a - c) * x / 4, hi: b > a }); } }
+  return out; }
+// The tide between 2 extremes follows half a cosine.
+function tideAt(E, t) { if (t <= E[0].t) return E[0].v;
+  for (let i = 0; i < E.length - 1; i++) { const a = E[i], b = E[i + 1]; if (t < b.t) return a.v + (b.v - a.v) * (1 - Math.cos(Math.PI * (t - a.t) / (b.t - a.t))) / 2; }
+  return E[E.length - 1].v; }
+// The moon, as in the widget: the time of each quarter (k counts quarters of months since the new moon of 6 Jan 2000), then where now stands between two of them.
+const moonPhase = k => {
+  const T = k / 1236.85, E = 1 - 0.002516 * T, r = Math.PI / 180, q = Math.round((k % 1 + 1) % 1 * 4);
+  const M = (2.5534 + 29.1053567 * k) * r, A = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * r, F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * r, O = (124.7746 - 1.56375588 * k) * r, s = Math.sin, c = Math.cos;
+  const fix = q % 2 === 0
+    ? (q ? -0.40614 : -0.4072) * s(A) + (q ? 0.17302 : 0.17241) * E * s(M) + (q ? 0.01614 : 0.01608) * s(2 * A) + (q ? 0.01043 : 0.01039) * s(2 * F) + (q ? 0.00734 : 0.00739) * E * s(A - M) - (q ? 0.00515 : 0.00514) * E * s(A + M) + (q ? 0.00209 : 0.00208) * E * E * s(2 * M)
+      - 0.00111 * s(A - 2 * F) - 0.00057 * s(A + 2 * F) + 0.00056 * E * s(2 * A + M) - 0.00042 * s(3 * A) + 0.00042 * E * s(M + 2 * F) + 0.00038 * E * s(M - 2 * F) - 0.00024 * E * s(2 * A - M) - 0.00017 * s(O)
+    : -0.62801 * s(A) + 0.17172 * E * s(M) - 0.01183 * E * s(A + M) + 0.00862 * s(2 * A) + 0.00804 * s(2 * F) + 0.00454 * E * s(A - M) + 0.00204 * E * E * s(2 * M) - 0.0018 * s(A - 2 * F) - 0.0007 * s(A + 2 * F) - 0.0004 * s(3 * A)
+      - 0.00034 * E * s(2 * A - M) + 0.00032 * E * s(M + 2 * F) + 0.00032 * E * s(M - 2 * F) - 0.00028 * E * E * s(A + 2 * M) + 0.00027 * E * s(2 * A + M) - 0.00017 * s(O)
+      + (q === 1 ? 1 : -1) * (0.00306 - 0.00038 * E * c(M) + 0.00026 * c(A));
+  return (2451550.09766 + 29.530588861 * k + 0.00015437 * T * T + fix - 2440587.5) * DAY - 70000;
+};
+const MOON = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"];
+function moon(now) {
+  let k = Math.floor((now / DAY - 10962.76) / 29.530588861 * 4) / 4 - 0.5; while (moonPhase(k) <= now) k += 0.25;
+  const at = moonPhase(k), before = moonPhase(k - 0.25), q = Math.round(((k % 1) + 1) % 1 * 4) % 4, day = ms => Math.floor((ms - OFF) / DAY);
+  const turn = ((((q - 1 + (now - before) / (at - before)) / 4) % 1) + 1) % 1;
+  const name = day(at) === day(now) ? MOON[q * 2] : day(before) === day(now) ? MOON[(q + 3) % 4 * 2] : MOON[Math.floor(turn * 4) * 2 + 1];
+  return { lit: Math.round((1 - Math.cos(turn * 2 * Math.PI)) / 2 * 100), name };
+}
+
+let data = store.get("cf-data"), pin = store.get("cf-pin"), near = null;
+
+async function load() {
+  $("refresh").disabled = true;
+  try {
+    const q = "latitude=" + SPOTS.map(p => p.lat).join(",") + "&longitude=" + SPOTS.map(p => p.lon).join(",") + "&timeformat=unixtime&timezone=GMT";
+    const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+    const [mj, tj, wj] = await Promise.all([
+      get("https://marine-api.open-meteo.com/v1/marine?" + q + "&hourly=wave_height,wave_direction,wave_period&forecast_hours=24"),
+      get("https://marine-api.open-meteo.com/v1/marine?latitude=" + SPOTS[0].lat + "&longitude=" + SPOTS[0].lon + "&timeformat=unixtime&timezone=GMT&hourly=sea_level_height_msl&past_hours=24&forecast_hours=48"),
+      get("https://api.open-meteo.com/v1/forecast?" + q + "&hourly=wind_speed_10m,wind_direction_10m,precipitation_probability&wind_speed_unit=kn&forecast_hours=24")]);
+    if (!Array.isArray(mj) || !Array.isArray(wj) || mj.length !== SPOTS.length || wj.length !== SPOTS.length || !tj.hourly) throw new Error("No forecast");
+    data = { got: Date.now(), ht: wj[0].hourly.time, tide: extremes(tj.hourly.time, tj.hourly.sea_level_height_msl || []),
+      wx: SPOTS.map((p, i) => { const h = mj[i].hourly, w = wj[i].hourly, at = Math.max(0, h.time.indexOf(w.time[0])), cut = a => (a || []).slice(at);
+        return { wave: cut(h.wave_height), from: cut(h.wave_direction), per: cut(h.wave_period), wind: w.wind_speed_10m || [], dir: w.wind_direction_10m || [], rain: w.precipitation_probability || [] }; }) };
+    store.set("cf-data", data);
+  } catch (e) { if (!data) $("note") && ($("note").textContent = "No forecast yet. Check your connection and tap refresh."); }
+  $("refresh").disabled = false;
+  render();
+}
+
+// Each spot's score: waves cost most where they come onshore, wind where it blows onshore, rain a little. On an open shore seas of 4 ft and more are never Good, of 6 ft never Fair, of 8 ft Rough; a sheltered shore is rated one step milder.
+function rank(now) {
+  let hi = -1; for (let j = 0; j < data.ht.length && data.ht[j] * 1000 <= now; j++) hi = j;
+  if (hi < 0) return [];
+  return SPOTS.map((p, n) => { const d = data.wx[n], wave = d.wave[hi] ?? 0, kn = d.wind[hi] ?? 0, dir = d.dir[hi] ?? 0, from = d.from[hi] ?? dir, per = d.per[hi], rain = Math.round(Math.max(0, ...d.rain.slice(hi + 1, hi + 7).map(v => v ?? 0)));
+    const f = wave * 3.28084, sw = toward(from, p.face), ww = toward(dir, p.face), lee = sw < -0.35, seas = lee ? f - 2 : f;
+    const score = 100 - Math.min(45, Math.max(0, f - 1.5) * 9) * (0.45 + 0.55 * Math.max(0, sw)) - Math.min(35, Math.max(0, kn - 8) * 2.2) * (0.45 + 0.55 * Math.max(0, ww)) - rain * 0.15;
+    const word = seas >= 8 || kn >= 25 ? "Rough" : seas >= 6 || score < 55 ? "Poor" : score >= 75 && seas < 4 ? "Good" : "Fair";
+    const sea = f < 2 ? "calm seas" : lee ? "sheltered side" : f < 4 ? "light chop" : f < 6 ? "moderate seas" : f < 8 ? "rough seas" : "high seas", shore = ww > 0.5 ? "onshore" : ww < -0.5 ? "offshore" : "cross-shore";
+    const why = sea + ", " + (rain >= 50 ? "rain likely" : (kn < 8 ? "light " : kn < 15 ? "moderate " : kn < 25 ? "strong " : "gale ") + shore + " wind");
+    return { ...p, wave, kn, dir, from, per, rain, score, word, shore, why, waves: d.wave.slice(hi, hi + 12).filter(v => v != null), old: Math.floor((now - data.ht[hi] * 1000) / 3600000) }; })
+    .sort((a, b) => TIER.indexOf(a.word) - TIER.indexOf(b.word) || b.score - a.score).map((p, i) => ({ ...p, rank: i + 1 }));
+}
+
+function drawTide(E, now) {
+  const W = 360, H = 96, start = dayStart(now), end = start + DAY, N = 72, t0 = 12, t1 = 62;
+  if (!E.length) { $("tide").innerHTML = '<rect y="60" width="360" height="36" fill="var(--deep)"/>'; return; }
+  const vals = Array.from({ length: N + 1 }, (_, i) => tideAt(E, start + DAY * i / N)), lo = Math.min(...vals) - 0.02, top = Math.max(...vals) + 0.02;
+  const y = v => t0 + (1 - (v - lo) / (top - lo)) * (t1 - t0), pts = vals.map((v, i) => (W * i / N).toFixed(1) + " " + y(v).toFixed(1)).join(" L");
+  const nx = W * (now - start) / (end - start), ny = y(tideAt(E, now));
+  $("tide").innerHTML = '<path d="M' + pts + ' L360 96 L0 96 Z" fill="var(--deep)"/><path d="M' + pts + '" fill="none" stroke="var(--sea)" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+    + '<circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="8.5" fill="var(--deep)"/><circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="6" fill="var(--sun)"/>';
+}
+
+function render() {
+  if (!data) return;
+  const now = Date.now(), ranked = rank(now);
+  if (!ranked.length) return;
+  // On top: the spot that a tap picked, else the best one. In the list it comes first, the others follow by rank.
+  const best = ranked[0], cur = ranked.find(p => p.id === pin) || best, list = [cur, ...ranked.filter(p => p !== cur)];
+  const E = data.tide, next = E.find(e => e.t > now), m = moon(now), nowV = E.length ? tideAt(E, now) : null;
+  $("star").hidden = cur !== best;
+  $("place").textContent = cur.name;
+  $("wave").textContent = ft(cur.wave);
+  $("swell").textContent = cur.old >= 3 ? "Waves · " + cur.old + "h old" : "Waves from " + card(cur.from) + (cur.per == null ? "" : " · " + Math.round(cur.per) + " s");
+  $("wind").textContent = "Wind " + card(cur.dir) + " " + Math.round(cur.kn) + " kn";
+  $("shore").textContent = cur.shore[0].toUpperCase() + cur.shore.slice(1);
+  drawTide(E, now);
+  const tide = next ? (nowV * 3.28084).toFixed(1).replace("-", "−") + " ft " + (next.hi ? "rising" : "falling") + " · " + (next.hi ? "high " : "low ") + clock(next.t) : "–";
+  const peak = Math.max(...cur.waves, 0.3);
+  $("body").innerHTML =
+    '<div class="kv"><span class="word">' + cur.word + '</span><span class="why">' + cur.why + '</span></div>'
+    + '<div class="kv"><span class="k">Tide</span><span class="v">' + tide + '</span></div>'
+    + '<div class="kv"><span class="k">Rain, next 6 h</span><span class="v">' + cur.rain + '%</span></div>'
+    + '<div class="kv"><span class="k">Moon</span><span class="v">' + m.name + ' · ' + m.lit + '%</span></div>'
+    + '<div class="kv"><span class="k">GPS</span><span class="v">' + gps(cur) + '</span></div>'
+    + '<div class="links"><a class="pill fill" href="https://www.google.com/maps/search/?api=1&query=' + cur.lat + ',' + cur.lon + '">Open in Maps</a><button class="pill" id="near">' + (near ? near : "Nearest to me") + '</button></div>'
+    + '<div class="box"><div class="cap"><span>Waves, next 12 h</span><span>max ' + ft(peak) + '</span></div><div class="bars" role="img" aria-label="Waves over the next 12 hours">' + cur.waves.map(v => '<i style="height:' + Math.max(4, v / peak * 44).toFixed(0) + 'px"></i>').join("") + '</div></div>'
+    + '<h2>Spots, best first. Tap one to put it on top; tap the top one to go back to the best.</h2>'
+    + list.map((p, i) => '<button class="spot' + (i ? "" : " cur") + '" data-id="' + p.id + '" data-top="' + (i ? "" : "1") + '"><span class="n">' + p.rank + '</span><span class="name"><b>' + (p === best ? "★ " : "") + p.name + '</b><small>' + gps(p) + ' · ' + ft(p.wave) + ' · ' + card(p.dir) + ' ' + Math.round(p.kn) + ' kn</small></span><span class="r">' + p.word + '</span></button>').join("");
+  $("age").textContent = "Loaded " + clock(data.got) + " Cayman time.";
+}
+
+document.addEventListener("click", e => {
+  const spot = e.target.closest(".spot");
+  if (spot) { pin = spot.dataset.top ? null : spot.dataset.id; near = null; store.set("cf-pin", pin); render(); scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (e.target.id === "refresh") load();
+  if (e.target.id === "near") {
+    if (!navigator.geolocation) { near = "No location here"; render(); return; }
+    e.target.textContent = "Finding you";
+    navigator.geolocation.getCurrentPosition(pos => {
+      const d = p => { const r = Math.PI / 180, a = Math.sin((p.lat - pos.coords.latitude) * r / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(pos.coords.latitude * r) * Math.sin((p.lon - pos.coords.longitude) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); };
+      const p = SPOTS.slice().sort((a, b) => d(a) - d(b))[0];
+      pin = p.id; store.set("cf-pin", pin); near = d(p) < 100 ? d(p).toFixed(1) + " km away" : "Far from Cayman"; render();
+    }, () => { near = "Location is off"; render(); }, { timeout: 10000 });
+  }
+});
+render();
+load();
+setInterval(() => { if (!data || Date.now() - data.got > 25 * 60000) load(); else render(); }, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && (!data || Date.now() - data.got > 25 * 60000)) load(); });
+</script>
+</body>
+</html>
