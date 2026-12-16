@@ -58,6 +58,10 @@ h2 { font-size: 13px; font-weight: 500; color: var(--dim); padding: 18px 0 4px; 
 .bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
 .bars i { flex: 1; background: var(--ink); opacity: .45; border-radius: 2px; min-height: 4px; }
 .bars i:first-child { opacity: 1; }
+.help { margin: 4px 0 10px; font-size: 14px; }
+.help summary { font-weight: 600; font-size: 15px; cursor: pointer; padding: 2px 0; }
+.help p { color: var(--soft); padding-top: 10px; }
+.help b { color: var(--ink); }
 footer { padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); color: var(--dim); font-size: 12px; }
 footer a { color: var(--dim); }
 .note { padding: 40px 20px; text-align: center; font-weight: 700; }
@@ -72,6 +76,18 @@ footer a { color: var(--dim); }
   </header>
   <svg class="tide" id="tide" viewBox="0 0 360 96" preserveAspectRatio="none" role="img" aria-label="Tide today"></svg>
   <div class="hours" aria-hidden="true"><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>
+  <section>
+    <details class="box help" id="help">
+      <summary>How to read this</summary>
+      <p><b>★ Star</b> marks the best spot right now. It is picked from the forecast: wave height counts most, then wind, then the chance of rain. Tide and moon are shown but do not move the star.</p>
+      <p><b>Good</b> calm or sheltered water and light wind. <b>Fair</b> fishable, with some chop or breeze. <b>Poor</b> uncomfortable: big seas, strong onshore wind or steady rain. <b>Rough</b> seas of 8 ft or more, or wind of 25 knots or more. Stay off the rocks.</p>
+      <p><b>The big number</b> is the wave height in open water off that spot, with the direction the waves come from and the seconds between them. A shore on the sheltered side is calmer than the number.</p>
+      <p><b>Onshore</b> wind blows from the sea onto that shore and makes it rougher. <b>Offshore</b> wind blows from the land and flattens the water near the shore.</p>
+      <p><b>The curve</b> is today's tide, and the yellow dot is now.</p>
+      <p><b>Pick a spot</b> by tapping it in the list. It moves to the top. Tap the top one to go back to the best spot.</p>
+      <p><b>Keep it on your phone:</b> on iPhone tap Share, then Add to Home Screen. On Android open the browser menu, then Add to Home screen.</p>
+    </details>
+  </section>
   <section id="body"><p class="note" id="note">Loading forecast</p></section>
   <footer>Open-water forecast, updated about every 30 minutes; a sheltered shore is calmer than the wave number. Coordinates are approximate. A guide only, not for navigation: check official marine warnings before you go. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
 </main>
@@ -221,6 +237,9 @@ document.addEventListener("click", e => {
     }, () => { near = "Location is off"; render(); }, { timeout: 10000 });
   }
 });
+// The guide is open on a first visit, and stays as the person last left it.
+$("help").open = store.get("cf-help") !== false;
+$("help").addEventListener("toggle", () => store.set("cf-help", $("help").open));
 render();
 load();
 setInterval(() => { if (!data || Date.now() - data.got > 25 * 60000) load(); else render(); }, 5 * 60000);
