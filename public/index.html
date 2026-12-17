@@ -89,27 +89,28 @@ footer a { color: var(--dim); }
     </details>
   </section>
   <section id="body"><p class="note" id="note">Loading forecast</p></section>
-  <footer>Open-water forecast, updated about every 30 minutes; a sheltered shore is calmer than the wave number. Coordinates are approximate. A guide only, not for navigation: check official marine warnings before you go. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
+  <footer>Open-water forecast, updated about every 30 minutes; a sheltered shore is calmer than the wave number. Each GPS point is the map pin of that beach, dock or ramp. A guide only, not for navigation: check official marine warnings before you go. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
 </main>
 <script>
 "use strict";
 const ZONE = "America/Cayman", DAY = 86400000, OFF = 5 * 3600000; // Cayman is UTC-5 all year
 // Each spot: name, a GPS point on the shore, and the bearing that its coast faces (wind and waves from there come onshore).
 const SPOTS = [
-  { id: "gt", name: "George Town", lat: 19.2951, lon: -81.3838, face: 270 },
-  { id: "sb", name: "Smith Barcadere", lat: 19.2776, lon: -81.3908, face: 250 },
-  { id: "ss", name: "South Sound", lat: 19.2689, lon: -81.374, face: 180 },
-  { id: "sp", name: "Spotts Beach", lat: 19.274, lon: -81.314, face: 180 },
-  { id: "bt", name: "Bodden Town", lat: 19.279, lon: -81.252, face: 175 },
-  { id: "fs", name: "Frank Sound", lat: 19.299, lon: -81.177, face: 165 },
-  { id: "ee", name: "East End", lat: 19.2985, lon: -81.115, face: 135 },
-  { id: "co", name: "Colliers", lat: 19.335, lon: -81.088, face: 80 },
-  { id: "om", name: "Old Man Bay", lat: 19.3535, lon: -81.195, face: 0 },
-  { id: "rp", name: "Rum Point", lat: 19.3725, lon: -81.2715, face: 340 },
-  { id: "bk", name: "Barkers", lat: 19.388, lon: -81.36, face: 10 },
-  { id: "nw", name: "NW Point", lat: 19.3735, lon: -81.4195, face: 300 },
-  { id: "sm", name: "Seven Mile", lat: 19.3345, lon: -81.381, face: 270 },
+  { id: "gt", name: "George Town", lat: 19.2949, lon: -81.383, face: 270 }, // Hog Sty Bay, on Harbour Drive
+  { id: "sb", name: "Smith Barcadere", lat: 19.2766, lon: -81.391, face: 250 }, // the public beach
+  { id: "ss", name: "South Sound", lat: 19.2747, lon: -81.3629, face: 180 }, // the dock and public boat ramp
+  { id: "sp", name: "Spotts Beach", lat: 19.2727, lon: -81.3139, face: 180 }, // the public beach
+  { id: "bt", name: "Bodden Town", lat: 19.2752, lon: -81.2519, face: 175 }, // the public beach
+  { id: "fs", name: "Frank Sound", lat: 19.3006, lon: -81.1823, face: 165 }, // the public boat ramp
+  { id: "ee", name: "East End", lat: 19.2942, lon: -81.1157, face: 135 }, // the shore by Sea View Road
+  { id: "co", name: "Colliers", lat: 19.3327, lon: -81.0851, face: 80 }, // the public beach
+  { id: "om", name: "Old Man Bay", lat: 19.3464, lon: -81.1862, face: 0 }, // the North Side dock and boat ramp
+  { id: "rp", name: "Rum Point", lat: 19.3727, lon: -81.2711, face: 340 }, // the beach
+  { id: "bk", name: "Barkers", lat: 19.3858, lon: -81.3655, face: 10 }, // the national park's pin; the beach is a short walk
+  { id: "nw", name: "NW Point", lat: 19.3748, lon: -81.4194, face: 300 }, // the ironshore at Lighthouse Point
+  { id: "sm", name: "Seven Mile", lat: 19.3339, lon: -81.3817, face: 270 }, // the beach
 ];
+const TIDE = { lat: 19.2951, lon: -81.3838 }; // one point in the water off George Town: the tide is the same around the island
 const CARD = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"], TIER = ["Good", "Fair", "Poor", "Rough"];
 const card = deg => CARD[Math.round(deg / 22.5) % 16], toward = (from, face) => Math.cos((from - face) * Math.PI / 180);
 const $ = id => document.getElementById(id), ft = m => (m * 3.28084).toFixed(1) + " ft";
@@ -159,7 +160,7 @@ async function load() {
     // The waves are needed; the tide and the wind forecast may fail on their own (a shared network can be over the free limit), and the rest still shows.
     const [mr, tr, wr] = await Promise.allSettled([
       get("https://marine-api.open-meteo.com/v1/marine?" + q + "&hourly=wave_height,wave_direction,wave_period&forecast_hours=24"),
-      get("https://marine-api.open-meteo.com/v1/marine?latitude=" + SPOTS[0].lat + "&longitude=" + SPOTS[0].lon + "&timeformat=unixtime&timezone=GMT&hourly=sea_level_height_msl&past_hours=24&forecast_hours=48"),
+      get("https://marine-api.open-meteo.com/v1/marine?latitude=" + TIDE.lat + "&longitude=" + TIDE.lon + "&timeformat=unixtime&timezone=GMT&hourly=sea_level_height_msl&past_hours=24&forecast_hours=48"),
       get("https://api.open-meteo.com/v1/forecast?" + q + "&hourly=wind_speed_10m,wind_direction_10m,precipitation_probability&wind_speed_unit=kn&forecast_hours=24")]);
     const all = r => r.status === "fulfilled" && Array.isArray(r.value) && r.value.length === SPOTS.length && r.value.every(x => x.hourly && Array.isArray(x.hourly.time)) ? r.value : null;
     const mj = all(mr), wj = all(wr), tj = tr.status === "fulfilled" && tr.value.hourly ? tr.value : null;
