@@ -81,6 +81,7 @@ footer a { color: var(--dim); }
 .leaflet-container { font: inherit; }
 .leaflet-tooltip.lbl { background: rgba(0,60,68,.88); color: #fff; border: 0; box-shadow: none; font-size: 12px; font-weight: 600; padding: 2px 6px; }
 .leaflet-tooltip.lbl::before { display: none; }
+.hint { font-size: 13px; color: var(--dim); padding: 2px 0 6px; }
 </style>
 </head>
 <body>
@@ -281,7 +282,8 @@ function render() {
     + '<div class="links">' + (cur.area ? '<span class="pill">Area, no exact pin</span>' : '<a class="pill fill" href="' + route(cur) + '">Directions</a>') + '<button class="pill" id="zonemap">Zone map</button><button class="pill" id="near">' + (near ? near : "Nearest to me") + '</button></div>'
     + '<div class="box"><div class="cap"><span>At shore, estimated, next 12 h</span><span>max ' + sf(peak) + '</span></div><div class="bars" role="img" aria-label="Estimated waves at the shore over the next 12 hours">' + cur.waves.map(v => '<i style="height:' + Math.max(4, v / peak * 44).toFixed(0) + 'px"></i>').join("") + '</div></div>'
     + '<h2>Spots, best first. Tap one to put it on top; tap the top one to go back to the best.</h2>'
-    + list.map((p, i) => '<button class="spot' + (i ? "" : " cur") + '" data-id="' + p.id + '" data-top="' + (i ? "" : "1") + '"><span class="n">' + p.rank + '</span><span class="name"><b>' + (p === best ? "★ " : "") + p.name + '</b><small>' + sf(p.est) + ' at shore' + (p.noWind ? "" : ' · ' + card(p.dir) + ' ' + Math.round(p.kn) + ' kn ' + p.shore) + '</small></span><span class="rate ' + p.word + '">' + p.word + '</span></button>').join("");
+    + list.map((p, i) => '<button class="spot' + (i ? "" : " cur") + '" data-id="' + p.id + '" data-top="' + (i ? "" : "1") + '"><span class="n">' + p.rank + '</span><span class="name"><b>' + (p === best ? "★ " : "") + p.name + '</b><small>' + sf(p.est) + ' at shore' + (p.noWind ? "" : ' · ' + card(p.dir) + ' ' + Math.round(p.kn) + ' kn ' + p.shore) + '</small></span><span class="rate ' + p.word + '">' + p.word + '</span></button>').join("")
+    + '<div class="links"><button class="pill" id="suggest">Suggest a spot</button></div><p class="hint">Know a good shore spot that anyone may use? Stand there and tap: it opens WhatsApp with your location in a message to the person who runs this page. Each one is checked against the marine park zones before it is added.</p>';
   $("age").textContent = "Loaded " + clock(data.got) + " Cayman time.";
   CUR = cur; drawMap();
 }
@@ -309,6 +311,13 @@ document.addEventListener("click", e => {
   const spot = e.target.closest(".spot");
   if (spot) { pin = spot.dataset.top ? null : spot.dataset.id; near = null; store.set("cf-pin", pin); render(); scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (e.target.id === "refresh") load();
+  if (e.target.id === "suggest") { // a WhatsApp message to the owner, with the person's place if the phone gives it
+    const send = at => { location.href = "https://wa.me/13459380563?text=" + encodeURIComponent("Shore fishing spot for Cayman Shore Fishing.\n" + (at ? "I am standing at it: https://www.google.com/maps?q=" + at + "\n" : "Pin: (drop a pin in Google Maps and paste the link here)\n") + "Name of the place: \nWhy it is good: "); };
+    if (!navigator.geolocation) return send(null);
+    e.target.textContent = "Finding you";
+    navigator.geolocation.getCurrentPosition(pos => send(pos.coords.latitude.toFixed(5) + "," + pos.coords.longitude.toFixed(5)), () => send(null), { timeout: 10000 });
+    return;
+  }
   if (e.target.id === "zonemap") { $("mapbox").open = true; lastOn = null; drawMap(); $("mapbox").scrollIntoView({ behavior: "smooth", block: "start" }); }
   if (e.target.id === "near") {
     if (!navigator.geolocation) { near = "No location here"; render(); return; }
