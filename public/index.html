@@ -11,6 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Shore Fishing">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="leaflet.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -48,7 +49,7 @@ section { padding: 0 20px; }
 .kv .why { margin-left: auto; text-align: right; color: var(--ink); }
 .rate { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; color: #06363D; flex: 0 0 auto; }
 .rate.Good { background: #8BE5A0; } .rate.Fair { background: #FFD23F; } .rate.Poor { background: #FFA27F; } .rate.Rough { background: #FF7A7A; }
-.links { display: flex; gap: 10px; padding: 12px 0 4px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 0 4px; }
 .pill { flex: 1; text-align: center; padding: 11px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); font-size: 15px; font-weight: 600; text-decoration: none; color: var(--ink); }
 .pill.fill { background: var(--sea); border-color: var(--sea); color: #06363D; }
 h2 { font-size: 13px; font-weight: 500; color: var(--dim); padding: 18px 0 4px; }
@@ -71,6 +72,15 @@ footer { padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); color: var
 footer a { color: var(--dim); }
 .note { padding: 40px 20px; text-align: center; font-weight: 700; }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mapbox summary { font-weight: 600; font-size: 15px; cursor: pointer; padding: 2px 0; }
+#map { height: 340px; border-radius: 12px; margin-top: 10px; background: var(--deep); }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 10px; font-size: 13px; }
+.legend span { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 18px; height: 12px; border-radius: 3px; flex: 0 0 auto; border: 1px solid rgba(255,255,255,.5); }
+.mapbox p { font-size: 13px; margin-top: 10px; }
+.leaflet-container { font: inherit; }
+.leaflet-tooltip.lbl { background: rgba(0,60,68,.88); color: #fff; border: 0; box-shadow: none; font-size: 12px; font-weight: 600; padding: 2px 6px; }
+.leaflet-tooltip.lbl::before { display: none; }
 </style>
 </head>
 <body>
@@ -92,11 +102,27 @@ footer a { color: var(--dim); }
       <p><b>The curve</b> is today's tide. The yellow dot is now, and H and L mark today's high and low water.</p>
       <p><b>The fish</b> swimming under the tide line show how good the bite should be right now. Three fish is an ordinary time. Three more join for each sign that lines up: the tide turning (within an hour of a high or low), low light (within an hour of sunrise or sunset), and the moon overhead or underfoot (within about an hour). A whole school means all three at once.</p>
       <p><b>Where you may fish:</b> places inside a marine reserve are left out, because shore fishing is not allowed there. A <b>spot</b> has an exact pin: tap its name at the top for directions. An <b>area</b> is a stretch of coast where line fishing is allowed, with no exact pin. Zones follow the Department of Environment's 2021 boundary map; newer zones may exist, so check the Cayman DoE app before you cast.</p>
+      <p><b>The zone map</b> near the bottom shows where you can and can't fish from shore, in the Department of Environment's own colours, with our spots on it.</p>
       <p><b>Pick a spot</b> by tapping it in the list. It moves to the top. Tap the top one to go back to the best spot.</p>
       <p><b>Keep it on your phone:</b> on iPhone tap Share, then Add to Home Screen. On Android open the browser menu, then Add to Home screen.</p>
     </details>
   </section>
   <section id="body"><p class="note" id="note">Loading forecast</p></section>
+  <section>
+    <details class="box mapbox" id="mapbox">
+      <summary>Map: where you can and can't fish from shore</summary>
+      <div id="map" role="img" aria-label="Map of Grand Cayman with the marine park zones and the fishing spots"></div>
+      <div class="legend">
+        <span><i style="background:#FFFF73"></i>Line fishing zone: allowed</span>
+        <span><i style="background:#FF0000"></i>Shore line fishing: allowed</span>
+        <span><i style="background:#91CC8A"></i>Marine reserve: no fishing</span>
+        <span><i style="background:#4C7300"></i>Environmental zone: no entry</span>
+        <span><i style="background:#FFB578"></i>Wildlife zone: no fishing</span>
+        <span><i style="background:transparent"></i>No colour: open coast, allowed</span>
+      </div>
+      <p>White dots are our pinned spots; tap one to see it. Ringed dots are areas with no exact pin. Zones are from the Department of Environment's 2021 boundary map. Newer zones may exist: the Cayman DoE app is the final word.</p>
+    </details>
+  </section>
   <footer>Open-sea forecast, updated about every 30 minutes; the height at the shore is an estimate from the wave direction and does not account for the reef. Each spot's GPS point is the map pin of that beach, dock or ramp; an area has none. Zones are read from the DoE's 2021 boundary map, not legal advice: check the Cayman DoE app. A guide only, not for navigation: check official marine warnings before you go. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
 </main>
 <script>
@@ -252,17 +278,38 @@ function render() {
     + '<div class="kv"><span class="k">Moon</span><span class="v">' + m.name + ' · ' + m.lit + '%</span></div>'
     + '<div class="kv"><span class="k">Wind on this shore</span><span class="v">' + (cur.noWind ? "No wind data" : cur.shore[0].toUpperCase() + cur.shore.slice(1)) + '</span></div>'
     + '<div class="kv"><span class="k">Zone</span><span class="v">' + cur.zone + '</span></div>'
-    + '<div class="links">' + (cur.area ? '<span class="pill">Area, no exact pin</span>' : '<a class="pill fill" href="' + route(cur) + '">Directions</a>') + '<button class="pill" id="near">' + (near ? near : "Nearest to me") + '</button></div>'
+    + '<div class="links">' + (cur.area ? '<span class="pill">Area, no exact pin</span>' : '<a class="pill fill" href="' + route(cur) + '">Directions</a>') + '<button class="pill" id="zonemap">Zone map</button><button class="pill" id="near">' + (near ? near : "Nearest to me") + '</button></div>'
     + '<div class="box"><div class="cap"><span>At shore, estimated, next 12 h</span><span>max ' + sf(peak) + '</span></div><div class="bars" role="img" aria-label="Estimated waves at the shore over the next 12 hours">' + cur.waves.map(v => '<i style="height:' + Math.max(4, v / peak * 44).toFixed(0) + 'px"></i>').join("") + '</div></div>'
     + '<h2>Spots, best first. Tap one to put it on top; tap the top one to go back to the best.</h2>'
     + list.map((p, i) => '<button class="spot' + (i ? "" : " cur") + '" data-id="' + p.id + '" data-top="' + (i ? "" : "1") + '"><span class="n">' + p.rank + '</span><span class="name"><b>' + (p === best ? "★ " : "") + p.name + '</b><small>' + sf(p.est) + ' at shore' + (p.noWind ? "" : ' · ' + card(p.dir) + ' ' + Math.round(p.kn) + ' kn ' + p.shore) + '</small></span><span class="rate ' + p.word + '">' + p.word + '</span></button>').join("");
   $("age").textContent = "Loaded " + clock(data.got) + " Cayman time.";
+  CUR = cur; drawMap();
+}
+
+// The zone map: the DoE's zones as one picture over a street map, with our spots on it. The map library loads when the map is first opened.
+let CUR = null, MAP = null, DOTS = [], lastOn = null;
+function drawMap() {
+  if (!$("mapbox").open) return;
+  if (!window.L) { if (!drawMap.wait) { drawMap.wait = true; const sc = document.createElement("script"); sc.src = "leaflet.js"; sc.onload = drawMap; document.head.appendChild(sc); } return; }
+  if (!MAP) {
+    MAP = L.map("map", { zoomControl: true, attributionControl: true, minZoom: 10, maxZoom: 17 }).setView([19.32, -81.24], 11);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Zones: Cayman Islands DoE, 2021' }).addTo(MAP);
+    L.imageOverlay("zones.png", [[19.23518029088379, -81.46039502704032], [19.41973989978217, -81.02825451978477]], { opacity: 0.85 }).addTo(MAP);
+    DOTS = SPOTS.map(p => { const dot = L.circleMarker([p.lat, p.lon], { radius: p.area ? 13 : 7, color: "#003C44", weight: 2, fillColor: "#fff", fillOpacity: p.area ? 0.15 : 1, dashArray: p.area ? "4 4" : null }).addTo(MAP);
+      dot.bindTooltip(p.name, { permanent: false, direction: "top", className: "lbl", offset: [0, -6] });
+      dot.on("click", () => { pin = p.id; near = null; store.set("cf-pin", pin); lastOn = null; render(); });
+      return { id: p.id, dot }; });
+  }
+  MAP.invalidateSize();
+  if (CUR && lastOn !== CUR.id) { lastOn = CUR.id; MAP.setView([CUR.lat, CUR.lon], 14);
+    for (const q of DOTS) { q.dot.setStyle({ fillColor: q.id === CUR.id ? "#FFD23F" : "#fff" }); if (q.id === CUR.id) q.dot.openTooltip(); else q.dot.closeTooltip(); } }
 }
 
 document.addEventListener("click", e => {
   const spot = e.target.closest(".spot");
   if (spot) { pin = spot.dataset.top ? null : spot.dataset.id; near = null; store.set("cf-pin", pin); render(); scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (e.target.id === "refresh") load();
+  if (e.target.id === "zonemap") { $("mapbox").open = true; lastOn = null; drawMap(); $("mapbox").scrollIntoView({ behavior: "smooth", block: "start" }); }
   if (e.target.id === "near") {
     if (!navigator.geolocation) { near = "No location here"; render(); return; }
     e.target.textContent = "Finding you";
@@ -276,6 +323,7 @@ document.addEventListener("click", e => {
 // The guide is open on a first visit, and stays as the person last left it.
 $("help").open = store.get("cf-help") !== false;
 $("help").addEventListener("toggle", () => store.set("cf-help", $("help").open));
+$("mapbox").addEventListener("toggle", () => { lastOn = null; drawMap(); });
 render();
 load();
 setInterval(() => { if (!data || Date.now() - data.got > 25 * 60000) load(); else render(); }, 5 * 60000);
