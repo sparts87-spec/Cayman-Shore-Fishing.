@@ -90,19 +90,20 @@ footer a { color: var(--dim); }
       <p><b>The big number</b> is an estimate of the wave height at that shore. It starts from the forecast for the open sea off the spot (shown beside it, with the direction the waves come from and the seconds between them) and cuts it down by how squarely those waves hit that coast: head-on all of it, along the shore about a third, from behind the island about a tenth. It does not know the reef or the bottom, so inside a reef the water is calmer still.</p>
       <p><b>Onshore</b> wind blows from the sea onto that shore and makes it rougher. <b>Offshore</b> wind blows from the land and flattens the water near the shore.</p>
       <p><b>The curve</b> is today's tide. The yellow dot is now, and H and L mark today's high and low water.</p>
-      <p><b>Where you may fish:</b> places inside a marine reserve are left out, because shore fishing is not allowed there. A <b>spot</b> has an exact pin: tap its name at the top for directions. An <b>area</b> is a stretch of coast where line fishing is allowed, with no exact pin. Zones follow the 2021 Marine Parks Regulations as we read them; check the Department of Environment's map before you cast.</p>
+      <p><b>Where you may fish:</b> places inside a marine reserve are left out, because shore fishing is not allowed there. A <b>spot</b> has an exact pin: tap its name at the top for directions. An <b>area</b> is a stretch of coast where line fishing is allowed, with no exact pin. Zones follow the Department of Environment's 2021 boundary map; newer zones may exist, so check the Cayman DoE app before you cast.</p>
       <p><b>Pick a spot</b> by tapping it in the list. It moves to the top. Tap the top one to go back to the best spot.</p>
       <p><b>Keep it on your phone:</b> on iPhone tap Share, then Add to Home Screen. On Android open the browser menu, then Add to Home screen.</p>
     </details>
   </section>
   <section id="body"><p class="note" id="note">Loading forecast</p></section>
-  <footer>Open-sea forecast, updated about every 30 minutes; the height at the shore is an estimate from the wave direction and does not account for the reef. Each spot's GPS point is the map pin of that beach, dock or ramp; an area has none. Zones are our reading of the 2021 Marine Parks Regulations, not legal advice: check the DoE map. A guide only, not for navigation: check official marine warnings before you go. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
+  <footer>Open-sea forecast, updated about every 30 minutes; the height at the shore is an estimate from the wave direction and does not account for the reef. Each spot's GPS point is the map pin of that beach, dock or ramp; an area has none. Zones are read from the DoE's 2021 boundary map, not legal advice: check the Cayman DoE app. A guide only, not for navigation: check official marine warnings before you go. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
 </main>
 <script>
 "use strict";
 const ZONE = "America/Cayman", DAY = 86400000, OFF = 5 * 3600000; // Cayman is UTC-5 all year
 // Each entry: name, a GPS point, and the bearing that its coast faces (wind and waves from there come onshore). Places inside a marine reserve are left out: no shore fishing there. A spot has the map pin of its beach, dock or ramp, and is outside the marine reserves by the 2021 Marine Parks Regulations. An area (area: true) is a stretch of coast where line fishing is allowed, with a point for the forecast only: no pin and no directions.
 const SPOTS = [
+  { id: "gt", name: "George Town", lat: 19.2949, lon: -81.383, face: 270, zone: "Open coast" }, // Hog Sty Bay, on Harbour Drive: open coast on the DoE map
   { id: "sb", name: "Smith Barcadere", lat: 19.2766, lon: -81.391, face: 250, zone: "Line fishing zone" }, // the public beach, Jackson Point zone
   { id: "se", name: "South Sound East", lat: 19.2745, lon: -81.36, face: 180, area: true, zone: "Line fishing zone, east of the dock" },
   { id: "sp", name: "Spotts Beach", lat: 19.2727, lon: -81.3139, face: 180, zone: "Open coast" }, // the public beach
@@ -110,10 +111,11 @@ const SPOTS = [
   { id: "bt", name: "Bodden Town", lat: 19.2752, lon: -81.2519, face: 175, zone: "Open coast" }, // the public beach
   { id: "ee", name: "East End", lat: 19.2942, lon: -81.1157, face: 135, zone: "Open coast" }, // the shore by Sea View Road
   { id: "om", name: "Old Man Bay", lat: 19.3464, lon: -81.1862, face: 0, zone: "Open coast" }, // the North Side dock and boat ramp
+  { id: "bk", name: "Barkers", lat: 19.3858, lon: -81.3655, face: 10, zone: "Line fishing zone along the shore; reserve further out" }, // the national park pin; a line fishing strip along the shore on the DoE map
   { id: "nw", name: "NW Point", lat: 19.3748, lon: -81.4194, face: 300, zone: "Open coast" }, // the ironshore at Lighthouse Point
   { id: "lp", name: "Lobster Pot Dock", lat: 19.3035, lon: -81.3828, face: 270, zone: "Shore line fishing zone" }, // the dock by the Lobster Pot on North Church Street
   { id: "cc", name: "Colliers Channel", lat: 19.344, lon: -81.087, face: 50, area: true, zone: "Line fishing zone, north of Colliers" },
-  { id: "wb", name: "West Bay North", lat: 19.3925, lon: -81.383, face: 0, area: true, zone: "Line fishing zone, west of Barkers" },
+  { id: "wb", name: "West Bay North", lat: 19.396, lon: -81.383, face: 0, area: true, zone: "Line fishing zone, west of Barkers" },
 ];
 const TIDE = { lat: 19.2951, lon: -81.3838 }; // one point in the water off George Town: the tide is the same around the island
 const CARD = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"], TIER = ["Good", "Fair", "Poor", "Rough"];
