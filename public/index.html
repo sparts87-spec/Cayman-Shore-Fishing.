@@ -131,12 +131,13 @@ footer a { color: var(--dim); }
 "use strict";
 const ZONE = "America/Cayman", DAY = 86400000, OFF = 5 * 3600000; // Cayman is UTC-5 all year
 // Each entry: name, a GPS point, and the bearing that its coast faces (wind and waves from there come onshore). Places inside a marine reserve are left out: no shore fishing there. A spot has the map pin of its beach, dock or ramp, and is outside the marine reserves by the 2021 Marine Parks Regulations. An area (area: true) is a stretch of coast where line fishing is allowed, with a point for the forecast only: no pin and no directions.
+// `seen` is a reference only: a fish that local anglers report from that area. It is not shown and is not a suggested target.
 const SPOTS = [
-  { id: "gt", name: "George Town", lat: 19.2949, lon: -81.383, face: 270, zone: "Open coast" }, // Hog Sty Bay, on Harbour Drive: open coast on the DoE map
-  { id: "sb", name: "Smith Barcadere", lat: 19.2766, lon: -81.391, face: 250, zone: "Line fishing zone" }, // the public beach, Jackson Point zone
+  { id: "gt", name: "George Town", lat: 19.2949, lon: -81.383, face: 270, seen: "Yellowtail snapper", zone: "Open coast" }, // Hog Sty Bay, on Harbour Drive: open coast on the DoE map
+  { id: "sb", name: "Smith Barcadere", lat: 19.2766, lon: -81.391, face: 250, seen: "Mutton snapper", zone: "Line fishing zone" }, // the public beach, Jackson Point zone
   { id: "ss", name: "South Sound Dock", lat: 19.2747, lon: -81.3629, face: 180, zone: "Line fishing zone; the reserve starts just west of the dock" }, // the dock and boat ramp: inside the line fishing zone in the Cayman DoE app
-  { id: "sp", name: "Spotts Beach", lat: 19.2727, lon: -81.3139, face: 180, zone: "Open coast" }, // the public beach
-  { id: "sd", name: "Spotts Dock", lat: 19.2722, lon: -81.3184, face: 180, zone: "Open coast" }, // the dock on Shamrock Road
+  { id: "sp", name: "Spotts Beach", lat: 19.2727, lon: -81.3139, face: 180, seen: "Turbot", zone: "Open coast" }, // the public beach
+  { id: "sd", name: "Spotts Dock", lat: 19.2722, lon: -81.3184, face: 180, seen: "Turbot", zone: "Open coast" }, // the dock on Shamrock Road
   { id: "bt", name: "Bodden Town", lat: 19.2752, lon: -81.2519, face: 175, zone: "Open coast" }, // the public beach
   { id: "ee", name: "East End", lat: 19.2942, lon: -81.1157, face: 135, zone: "Open coast" }, // the shore by Sea View Road
   { id: "om", name: "Old Man Bay", lat: 19.3464, lon: -81.1862, face: 0, zone: "Open coast" }, // the North Side dock and boat ramp
@@ -321,7 +322,7 @@ document.addEventListener("click", e => {
   if (spot) { pin = spot.dataset.top ? null : spot.dataset.id; near = null; store.set("cf-pin", pin); render(); scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (e.target.id === "refresh") load();
   if (e.target.id === "suggest") { // a WhatsApp message to the owner, with the person's place if the phone gives it
-    const send = at => { location.href = "https://wa.me/13459380563?text=" + encodeURIComponent("Shore fishing spot for Cayman Shore Fishing.\n" + (at ? "I am standing at it: https://www.google.com/maps?q=" + at + "\n" : "Pin: (drop a pin in Google Maps and paste the link here)\n") + "Name of the place: \nWhy it is good: "); };
+    const send = at => { location.href = "https://wa.me/13459380563?text=" + encodeURIComponent("Shore fishing spot for Cayman Shore Fishing.\n" + (at ? "I am standing at it: https://www.google.com/maps?q=" + at + "\n" : "Pin: (drop a pin in Google Maps and paste the link here)\n") + "Name of the place: \nWhat I caught here: \nWhy it is good: "); };
     if (!navigator.geolocation) return send(null);
     e.target.textContent = "Finding you";
     navigator.geolocation.getCurrentPosition(pos => send(pos.coords.latitude.toFixed(5) + "," + pos.coords.longitude.toFixed(5)), () => send(null), { timeout: 10000 });
