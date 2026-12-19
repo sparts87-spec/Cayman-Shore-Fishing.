@@ -101,7 +101,8 @@ footer a { color: var(--dim); }
       <p><b>The big number</b> is an estimate of the wave height at that shore. It starts from the forecast for the open sea off the spot (shown beside it, with the direction the waves come from and the seconds between them) and cuts it down by how squarely those waves hit that coast: head-on all of it, along the shore about a third, from behind the island about a tenth. It does not know the reef or the bottom, so inside a reef the water is calmer still.</p>
       <p><b>Onshore</b> wind blows from the sea onto that shore and makes it rougher. <b>Offshore</b> wind blows from the land and flattens the water near the shore.</p>
       <p><b>The curve</b> is today's tide. The yellow dot is now, and H and L mark today's high and low water.</p>
-      <p><b>The fish</b> swimming under the tide line show how good the bite should be right now. Three fish is an ordinary time. Three more join for each sign that lines up: the tide turning (within an hour of a high or low), low light (within an hour of sunrise or sunset), and the moon overhead or underfoot (within about an hour). A whole school means all three at once.</p>
+      <p><b>The fish</b> swimming under the tide line show how good the bite should be right now. Three fish is an ordinary time. Three more join for each sign that lines up: the tide turning (within an hour of a high or low), low light (within an hour of sunrise or sunset), and moonrise or moonset (within an hour). A whole school means all three at once. This is fishing lore, the kind an almanac prints, not a promise.</p>
+      <p><b>Almanac best day</b> shows on days when the moon is growing from new to full, which the almanac counts as the best fishing days of the month.</p>
       <p><b>Where you may fish:</b> places inside a marine reserve are left out, because shore fishing is not allowed there. A <b>spot</b> has an exact pin: tap its name at the top for directions. An <b>area</b> is a stretch of coast where line fishing is allowed, with no exact pin. Zones follow the Department of Environment's 2021 boundary map; newer zones may exist, so check the Cayman DoE app before you cast.</p>
       <p><b>The zone map</b> near the bottom shows where you can and can't fish from shore, in the Department of Environment's own colours, with our spots on it.</p>
       <p><b>Pick a spot</b> by tapping it in the list. It moves to the top. Tap the top one to go back to the best spot.</p>
@@ -231,9 +232,17 @@ const sunOf = start => { const r = Math.PI / 180, d = (start + 12 * 3600000) / D
   const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / r, eot = 4 * ((((q - ra) % 360) + 540) % 360 - 180), lat = 19.3 * r;
   const noon = start - 5 * 3600000 + (720 + 4 * 81.38 - eot) * 60000, H = Math.acos((Math.sin(-0.833 * r) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / r * 4 * 60000;
   return { rise: noon - H, set: noon + H, noon }; };
-// The 3 signs of a good bite at a moment: the tide turns (within an hour of a high or low), low light (within an hour of sunrise or sunset), and the moon stands overhead or underfoot (within an hour; its time is worked out from the phase, so it is approximate).
-const biteAt = (now, E, start, turn) => { const near = (t, w = 3600000) => Math.abs(now - t) <= w, s = sunOf(start), up = s.noon + turn * 24 * 3600000, half = 12.42 * 3600000;
-  return { tide: E.some(e => near(e.t)), light: near(s.rise) || near(s.set), moon: [-4, -3, -2, -1, 0, 1, 2].some(k => near(up + k * half)) }; };
+// Moonrise and moonset (ms) around the local day that starts at `start`, for Grand Cayman: the moon's place from a short series (good to a few minutes), its height looked up every 10 minutes, and each crossing of the horizon set between two looks.
+const moonTurns = start => { const r = Math.PI / 180, s = Math.sin, lat = 19.3 * r, alt = t => { const d = t / DAY + 2440587.5 - 2451545, T = d / 36525;
+    const lam = (218.32 + 481267.881 * T + 6.29 * s((135 + 477198.87 * T) * r) - 1.27 * s((259.3 - 413335.36 * T) * r) + 0.66 * s((235.7 + 890534.22 * T) * r) + 0.21 * s((269.9 + 954397.74 * T) * r) - 0.19 * s((357.5 + 35999.05 * T) * r) - 0.11 * s((186.5 + 966404.03 * T) * r)) * r;
+    const bet = (5.13 * s((93.3 + 483202.02 * T) * r) + 0.28 * s((228.2 + 960400.89 * T) * r) - 0.28 * s((318.3 + 6003.15 * T) * r) - 0.17 * s((217.6 - 407332.21 * T) * r)) * r, e = (23.439 - 0.0000004 * d) * r;
+    const dec = Math.asin(s(bet) * Math.cos(e) + Math.cos(bet) * s(e) * s(lam)), ra = Math.atan2(s(lam) * Math.cos(e) - Math.tan(bet) * s(e), Math.cos(lam)), H = (280.46061837 + 360.98564736629 * d - 81.38) * r - ra;
+    return Math.asin(s(lat) * s(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) / r - 0.125; };
+  const out = []; let a = alt(start - 7200000); for (let t = start - 6600000; t <= start + DAY + 7200000; t += 600000) { const b = alt(t); if ((a < 0) !== (b < 0)) out.push(t - 600000 + 600000 * a / (a - b)); a = b; }
+  return out; };
+// The 3 signs of a good bite at a moment, as fishing lore has them: the tide turns (within an hour of a high or low), low light (within an hour of sunrise or sunset), and the moon rises or sets (within an hour). And the almanac's best days: while the moon grows from new to full.
+const biteAt = (now, E, start, turn) => { const near = (t, w = 3600000) => Math.abs(now - t) <= w, s = sunOf(start);
+  return { tide: E.some(e => near(e.t)), light: near(s.rise) || near(s.set), moon: moonTurns(start).some(t => near(t)), best: turn > 0.01 && turn < 0.5 }; };
 let BITE = null; // the bite signs at the last draw
 
 function drawTide(E, now) {
@@ -274,7 +283,7 @@ function render() {
   $("body").innerHTML =
     '<div class="kv"><span class="rate ' + cur.word + '">' + cur.word + '</span><span class="why">' + cur.why + '</span></div>'
     + '<div class="kv"><span class="k">Tide</span><span class="v">' + tide + '</span></div>'
-    + (BITE ? '<div class="kv"><span class="k">Bite signs</span><span class="v">' + (n => n + " of 3" + (n ? " · " + [BITE.tide && "tide turning", BITE.light && "low light", BITE.moon && "moon"].filter(Boolean).join(", ") : ""))([BITE.tide, BITE.light, BITE.moon].filter(Boolean).length) + '</span></div>' : "")
+    + (BITE ? '<div class="kv"><span class="k">Bite signs</span><span class="v">' + (n => n + " of 3" + (n ? " · " + [BITE.tide && "tide turning", BITE.light && "low light", BITE.moon && "moonrise or moonset"].filter(Boolean).join(", ") : ""))([BITE.tide, BITE.light, BITE.moon].filter(Boolean).length) + '</span></div>' + (BITE.best ? '<div class="kv"><span class="k">Almanac</span><span class="v">Best day · moon between new and full</span></div>' : "") : "")
     + '<div class="kv"><span class="k">Rain, next 6 h</span><span class="v">' + (cur.noWind ? "–" : cur.rain + "%") + '</span></div>'
     + '<div class="kv"><span class="k">Moon</span><span class="v">' + m.name + ' · ' + m.lit + '%</span></div>'
     + '<div class="kv"><span class="k">Wind on this shore</span><span class="v">' + (cur.noWind ? "No wind data" : cur.shore[0].toUpperCase() + cur.shore.slice(1)) + '</span></div>'
