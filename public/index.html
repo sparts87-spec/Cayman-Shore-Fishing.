@@ -41,6 +41,8 @@ svg.tide { display: block; width: 100%; height: auto; background: var(--ground);
 .tidewrap span { position: absolute; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--ink); pointer-events: none; }
 .tidewrap .up { transform: translate(-50%, calc(-100% - 10px)); }
 .tidewrap .dn { transform: translate(-50%, 6px); }
+.kv.alertrow { background: rgba(255, 210, 63, .14); border-radius: 10px; padding: 9px 10px; margin: 0 -10px 4px; }
+.kv .warn { color: #FFD23F; font-weight: 600; }
 .kv a.off { color: var(--ink); text-decoration: underline; }
 .hours { position: relative; height: 30px; color: var(--ink); font-size: 13px; font-weight: 500; }
 .hours span { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
@@ -109,7 +111,7 @@ footer a { color: var(--dim); }
       <p><b>The curve</b> is today's tide. The yellow dot is now, and H and L mark today's high and low water.</p>
       <p><b>The fish</b> swimming under the tide line show how good the bite should be right now. Three fish is an ordinary time. Three more join for each sign that lines up: the tide turning (within an hour of a high or low), low light (within an hour of sunrise or sunset), and moonrise or moonset (within an hour). A whole school means all three at once. This is fishing lore, the kind an almanac prints, not a promise.</p>
       <p><b>Almanac best day</b> shows on days when the moon is growing from new to full, which the almanac counts as the best fishing days of the month.</p>
-      <p><b>Rules now</b> lists what is closed today under the Department of Environment's catch rules. It is a reminder, not the full list: other species are protected too, so check doe.ky or the Cayman DoE app. <b>Official</b> opens the National Weather Service's sea forecast and any marine warning in effect. Read it before you go: this page's numbers are estimates.</p>
+      <p><b>Rules now</b> lists what is closed today under the Department of Environment's catch rules. It is a reminder, not the full list: other species are protected too, so check doe.ky or the Cayman DoE app. <b>Official</b> is the National Weather Service's own sea forecast, copied from weather.gov.ky about every half hour, and a yellow line appears above the rating whenever they have an alert in effect. An alert does not change the ratings: it covers the open sea, and a sheltered shore can still be calm. Tap through for the full text before you go.</p>
       <p><b>Where you may fish:</b> places inside a marine reserve are left out, because shore fishing is not allowed there. A <b>spot</b> has an exact pin: tap its name at the top for directions. An <b>area</b> is a stretch of coast where line fishing is allowed, with no exact pin. Zones follow the Department of Environment's 2021 boundary map; newer zones may exist, so check the Cayman DoE app before you cast.</p>
       <p><b>The zone map</b> near the bottom shows where you can and can't fish from shore, in the Department of Environment's own colours, with our spots on it.</p>
       <p><b>Pick a spot</b> by tapping it in the list. It moves to the top. Tap the top one to go back to the best spot.</p>
@@ -203,6 +205,11 @@ function moon(now) {
 }
 
 let data = store.get("cf-data"), pin = store.get("cf-pin"), near = null;
+// The National Weather Service's sea forecast and alerts, copied into official.json by a job in the repository about every half hour. Text from another site: always escaped, and left out when the copy is older than 36 hours.
+let official = null;
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const officialNow = () => (official && official.checked && Date.now() - Date.parse(official.checked) < 36 * 3600000 ? official : null);
+async function loadOfficial() { try { const r = await fetch("official.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { official = await r.json(); if (data) render(); } } catch (e) {} }
 
 async function load() {
   $("refresh").disabled = true;
@@ -224,6 +231,7 @@ async function load() {
   } catch (e) { if (!data) $("note") && ($("note").textContent = "No forecast yet. Check your connection and tap refresh."); }
   $("refresh").disabled = false;
   render();
+  loadOfficial();
 }
 
 // Each spot's score: waves cost most where they come onshore, wind where it blows onshore, rain a little. On an open shore seas of 4 ft and more are never Good, of 6 ft never Fair, of 8 ft Rough; a sheltered shore is rated one step milder.
@@ -293,14 +301,18 @@ function render() {
   drawTide(E, now);
   const tide = next ? (nowV * 3.28084).toFixed(1).replace("-", "−") + " ft " + (next.hi ? "rising" : "falling") + " · " + (next.hi ? "high " : "low ") + clock(next.t) : "–";
   const peak = Math.max(...cur.waves, 0.15);
+  const off = officialNow(), al = off && Array.isArray(off.alerts) && off.alerts.length ? (off.alerts.find(a => /craft|marine|sea|surf|swell|wave|gale|storm|hurricane/i.test(a.text)) || off.alerts[0]) : null;
+  const ftw = t => String(t || "").replace(/\b(feet|foot)\b/gi, "ft").replace(/\.$/, "");
+  const sea = off && off.waves ? ((off.waves.match(/(\d+)\s*(?:to|-)\s*(\d+)\s*(?:feet|foot|ft)/i) || []).slice(1, 3).join(" to ") || "") : "";
   $("body").innerHTML =
-    '<div class="kv"><span class="rate ' + cur.word + '">' + cur.word + '</span><span class="why">' + cur.why + '</span></div>'
+    (al ? '<div class="kv alertrow" role="alert"><span class="warn">\u26a0 ' + esc(String(al.text).replace(/^An?\s+/i, "").replace(/\s+(is|are|remains?)\s+in effect.*$/i, "")) + '</span><span class="why">' + esc([ftw(al.what), al.where].filter(Boolean).join(" \u00b7 ")) + '</span></div>' : "")
+    + '<div class="kv"><span class="rate ' + cur.word + '">' + cur.word + '</span><span class="why">' + cur.why + '</span></div>'
     + '<div class="kv"><span class="k">Tide</span><span class="v">' + tide + '</span></div>'
     + (BITE ? '<div class="kv"><span class="k">Bite signs</span><span class="v">' + (n => n + " of 3" + (n ? " · " + [BITE.tide && "tide turning", BITE.light && "low light", BITE.moon && "moonrise or moonset"].filter(Boolean).join(", ") : ""))([BITE.tide, BITE.light, BITE.moon].filter(Boolean).length) + '</span></div>' + (BITE.best ? '<div class="kv"><span class="k">Almanac</span><span class="v">Best day · moon between new and full</span></div>' : "") : "")
     + '<div class="kv"><span class="k">Rain, next 6 h</span><span class="v">' + (cur.noWind ? "–" : cur.rain + "%") + '</span></div>'
     + '<div class="kv"><span class="k">Moon</span><span class="v">' + m.name + ' · ' + m.lit + '%</span></div>'
     + '<div class="kv"><span class="k">Rules now</span><span class="v">' + rulesNow(now) + '</span></div>'
-    + '<div class="kv"><span class="k">Official</span><span class="v"><a class="off" href="https://www.weather.gov.ky/forecast" target="_blank" rel="noopener">Sea forecast and warnings \u203a</a></span></div>'
+    + '<div class="kv"><span class="k">Official</span><span class="v">' + (off ? (sea ? "Seas " + esc(sea) + " ft \u00b7 " : "") + (off.wind ? esc(ftw(off.wind)) + " \u00b7 " : "") + (al ? "" : "no alert \u00b7 ") : "") + '<a class="off" href="https://www.weather.gov.ky/forecast" target="_blank" rel="noopener">' + (off ? "weather.gov.ky" : "Sea forecast and warnings") + ' \u203a</a></span></div>'
     + '<div class="kv"><span class="k">Wind on this shore</span><span class="v">' + (cur.noWind ? "No wind data" : cur.shore[0].toUpperCase() + cur.shore.slice(1)) + '</span></div>'
     + '<div class="kv"><span class="k">Zone</span><span class="v">' + cur.zone + '</span></div>'
     + '<div class="links">' + (cur.area ? '<span class="pill">Area, no exact pin</span>' : '<a class="pill fill" href="' + route(cur) + '">Directions</a>') + '<button class="pill" id="zonemap">Zone map</button><button class="pill" id="near">' + (near ? near : "Nearest to me") + '</button></div>'
