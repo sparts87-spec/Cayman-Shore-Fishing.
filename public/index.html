@@ -109,7 +109,7 @@ footer a { color: var(--dim); }
       <p><b>The bars</b> show the estimated wave height at that shore hour by hour. The bright bar on the left is now, each bar after it is one hour later, and the times under them tell you when. The tallest bar equals the max figure in the corner.</p>
       <p><b>Onshore</b> wind blows from the sea onto that shore and makes it rougher. <b>Offshore</b> wind blows from the land and flattens the water near the shore.</p>
       <p><b>The curve</b> is today's tide. The yellow dot is now, and H and L mark today's high and low water.</p>
-      <p><b>The fish</b> swimming under the tide line show how good the bite should be right now. Three fish is an ordinary time. Three more join for each sign that lines up: the tide turning (within an hour of a high or low), low light (within an hour of sunrise or sunset), and moonrise or moonset (within an hour). A whole school means all three at once. This is fishing lore, the kind an almanac prints, not a promise.</p>
+      <p><b>The fish</b> swimming under the tide line show how good the bite should be right now. Three fish is an ordinary time. Three more join for each sign that lines up: the tide turning (within an hour of a high or low), low light (within an hour of sunrise or sunset), and moonrise or moonset (within an hour). A whole school means all three at once. Each sign lasts about two hours, so the Bite signs row says until when the signs of now hold, Next window says when the next one opens, and Best ahead shows a later stretch where more signs line up. Check them before you leave the house. This is fishing lore, the kind an almanac prints, not a promise.</p>
       <p><b>Almanac best day</b> shows on days when the moon is growing from new to full, which the almanac counts as the best fishing days of the month.</p>
       <p><b>Rules now</b> lists what is closed today under the Department of Environment's catch rules. It is a reminder, not the full list: other species are protected too, so check doe.ky or the Cayman DoE app. <b>Official</b> is the National Weather Service's own sea forecast, copied from weather.gov.ky about every half hour, and a yellow line appears above the rating whenever they have an alert in effect. An alert does not change the ratings: it covers the open sea, and a sheltered shore can still be calm. Tap through for the full text before you go.</p>
       <p><b>Where you may fish:</b> places inside a marine reserve are left out, because shore fishing is not allowed there. A <b>spot</b> has an exact pin: tap its name at the top for directions. An <b>area</b> is a stretch of coast where line fishing is allowed, with no exact pin. Zones follow the Department of Environment's 2021 boundary map; newer zones may exist, so check the Cayman DoE app before you cast.</p>
@@ -264,7 +264,15 @@ const moonTurns = start => { const r = Math.PI / 180, s = Math.sin, lat = 19.3 *
 // The 3 signs of a good bite at a moment, as fishing lore has them: the tide turns (within an hour of a high or low), low light (within an hour of sunrise or sunset), and the moon rises or sets (within an hour). And the almanac's best days: while the moon grows from new to full.
 const biteAt = (now, E, start, turn) => { const near = (t, w = 3600000) => Math.abs(now - t) <= w, s = sunOf(start);
   return { tide: E.some(e => near(e.t)), light: near(s.rise) || near(s.set), moon: moonTurns(start).some(t => near(t)), best: turn > 0.01 && turn < 0.5 }; };
-let BITE = null; // the bite signs at the last draw
+// The windows of the bite signs ahead, exact to the minute: each sign holds for an hour each side of its event, so the count changes only at those edges. From now over 30 hours: how many signs hold now and until when, the next window (the first later stretch with a sign that follows a stretch with none, or a better stretch that follows at once), and the best stretch ahead.
+const biteAhead = (now, E, start) => { const H = 3600000, ev = [...E.map(e => ({ k: "tide", t: e.t })), ...[0, DAY].flatMap(d => { const s = sunOf(start + d); return [{ k: "light", t: s.rise }, { k: "light", t: s.set }, ...moonTurns(start + d).map(t => ({ k: "moon", t }))]; })].filter(e => isFinite(e.t));
+  const at = t => [...new Set(ev.filter(e => Math.abs(t - e.t) <= H).map(e => e.k))].sort().join(" "), end = now + 30 * H;
+  const cuts = [now, ...[...new Set(ev.flatMap(e => [e.t - H, e.t + H]))].filter(t => t > now && t < end).sort((a, b) => a - b), end], segs = [];
+  for (let i = 0; i + 1 < cuts.length; i++) { const k = at((cuts[i] + cuts[i + 1]) / 2), last = segs[segs.length - 1]; if (last && last.k === k) last.to = cuts[i + 1]; else segs.push({ k, n: k ? k.split(" ").length : 0, from: cuts[i], to: cuts[i + 1] }); }
+  const run = i => { let j = i; while (j + 1 < segs.length && segs[j + 1].n) j++; return segs[j].to; }, i = segs.findIndex((s, j) => j > 0 && s.n && (segs[j - 1].n === 0 || (j === 1 && s.n > segs[0].n)));
+  const top = Math.max(0, ...segs.slice(1).map(s => s.n)), b = segs.findIndex((s, j) => j > 0 && s.n === top && top > 0);
+  return { n: segs[0].n, until: segs[0].n ? segs[0].to : null, next: i > 0 ? { ...segs[i], to: run(i) } : null, best: b > 0 && i > 0 && b !== i && segs[b].n > segs[i].n ? segs[b] : null }; };
+let BITE = null, AHEAD = null; // the bite signs at the last draw, and their windows ahead
 
 function drawTide(E, now) {
   const W = 360, H = 104, start = dayStart(now), end = start + DAY, N = 72, t0 = 30, t1 = 66;
@@ -273,7 +281,7 @@ function drawTide(E, now) {
   const y = v => t0 + (1 - (v - lo) / (top - lo)) * (t1 - t0), pts = vals.map((v, i) => (W * i / N).toFixed(1) + " " + y(v).toFixed(1)).join(" L");
   const fx = t => (t - start) / (end - start), nx = W * fx(now), ny = y(tideAt(E, now));
   // Fish swim through the water under the line: 3 always, 3 more for each bite sign, a school for all 3.
-  BITE = biteAt(now, E, start, moon(now).turn); const signs = [BITE.tide, BITE.light, BITE.moon].filter(Boolean).length, fishN = [3, 6, 9, 14][signs];
+  BITE = biteAt(now, E, start, moon(now).turn); AHEAD = biteAhead(now, E, start); const signs = [BITE.tide, BITE.light, BITE.moon].filter(Boolean).length, fishN = [3, 6, 9, 14][signs];
   let fish = ""; for (let i = 0; i < fishN; i++) { const fy = 76 + 22 * ((i * 0.377 + 0.3) % 1), dur = 34 + 22 * ((i * 0.53) % 1);
     fish += '<g fill="var(--fish)"><path d="M-4 0Q1 -4.5 6 0Q1 4.5 -4 0Z M-3.5 0L-8 -3.5L-8 3.5Z"/><animateTransform attributeName="transform" type="translate" from="-12 ' + fy.toFixed(1) + '" to="372 ' + fy.toFixed(1) + '" dur="' + dur.toFixed(0) + 's" begin="-' + (dur * ((i * 0.618 + 0.11) % 1)).toFixed(1) + 's" repeatCount="indefinite"/></g>'; }
   $("tide").innerHTML = '<path d="M' + pts + ' L360 104 L0 104 Z" fill="var(--deep)"/>' + fish + '<path d="M' + pts + '" fill="none" stroke="var(--sea)" stroke-width="2" vector-effect="non-scaling-stroke"/>'
@@ -301,6 +309,8 @@ function render() {
   drawTide(E, now);
   const tide = next ? (nowV * 3.28084).toFixed(1).replace("-", "−") + " ft " + (next.hi ? "rising" : "falling") + " · " + (next.hi ? "high " : "low ") + clock(next.t) : "–";
   const peak = Math.max(...cur.waves, 0.15);
+  const dkey = t => new Date(t - OFF).toISOString().slice(0, 10), SIGN = { tide: "tide turning", light: "low light", moon: "moonrise or moonset" };
+  const span = w => (dkey(w.from) === dkey(now) ? "" : "tomorrow ") + clock(w.from) + " to " + clock(w.to) + " \u00b7 " + (w.n > 1 ? w.n + " of 3 \u00b7 " : "") + w.k.split(" ").map(k => SIGN[k]).join(", ");
   const off = officialNow(), al = off && Array.isArray(off.alerts) && off.alerts.length ? (off.alerts.find(a => /craft|marine|sea|surf|swell|wave|gale|storm|hurricane/i.test(a.text)) || off.alerts[0]) : null;
   const ftw = t => String(t || "").replace(/\b(feet|foot)\b/gi, "ft").replace(/\.$/, "");
   const sea = off && off.waves ? ((off.waves.match(/(\d+)\s*(?:to|-)\s*(\d+)\s*(?:feet|foot|ft)/i) || []).slice(1, 3).join(" to ") || "") : "";
@@ -308,7 +318,9 @@ function render() {
     (al ? '<div class="kv alertrow" role="alert"><span class="warn">\u26a0 ' + esc(String(al.text).replace(/^An?\s+/i, "").replace(/\s+(is|are|remains?)\s+in effect.*$/i, "")) + '</span><span class="why">' + esc([ftw(al.what), al.where].filter(Boolean).join(" \u00b7 ")) + '</span></div>' : "")
     + '<div class="kv"><span class="rate ' + cur.word + '">' + cur.word + '</span><span class="why">' + cur.why + '</span></div>'
     + '<div class="kv"><span class="k">Tide</span><span class="v">' + tide + '</span></div>'
-    + (BITE ? '<div class="kv"><span class="k">Bite signs</span><span class="v">' + (n => n + " of 3" + (n ? " · " + [BITE.tide && "tide turning", BITE.light && "low light", BITE.moon && "moonrise or moonset"].filter(Boolean).join(", ") : ""))([BITE.tide, BITE.light, BITE.moon].filter(Boolean).length) + '</span></div>' + (BITE.best ? '<div class="kv"><span class="k">Almanac</span><span class="v">Best day · moon between new and full</span></div>' : "") : "")
+    + (BITE ? '<div class="kv"><span class="k">Bite signs</span><span class="v">' + (n => n + " of 3" + (n ? " · " + [BITE.tide && "tide turning", BITE.light && "low light", BITE.moon && "moonrise or moonset"].filter(Boolean).join(", ") : ""))([BITE.tide, BITE.light, BITE.moon].filter(Boolean).length) + (AHEAD && AHEAD.until ? " \u00b7 until " + clock(AHEAD.until) : "") + '</span></div>'
+      + (AHEAD && AHEAD.next ? '<div class="kv"><span class="k">Next window</span><span class="v">' + span(AHEAD.next) + '</span></div>' : "")
+      + (AHEAD && AHEAD.best ? '<div class="kv"><span class="k">Best ahead</span><span class="v">' + span(AHEAD.best) + '</span></div>' : "") + (BITE.best ? '<div class="kv"><span class="k">Almanac</span><span class="v">Best day · moon between new and full</span></div>' : "") : "")
     + '<div class="kv"><span class="k">Rain, next 6 h</span><span class="v">' + (cur.noWind ? "–" : cur.rain + "%") + '</span></div>'
     + '<div class="kv"><span class="k">Moon</span><span class="v">' + m.name + ' · ' + m.lit + '%</span></div>'
     + '<div class="kv"><span class="k">Rules now</span><span class="v">' + rulesNow(now) + '</span></div>'
