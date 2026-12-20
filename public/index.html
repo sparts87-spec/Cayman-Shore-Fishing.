@@ -371,6 +371,7 @@ $("help").addEventListener("toggle", () => store.set("cf-help", $("help").open))
 $("mapbox").addEventListener("toggle", () => { lastOn = null; drawMap(); });
 render();
 load();
+loadOfficial(); // on its own, so that an alert still shows when the forecast provider fails
 setInterval(() => { if (!data || Date.now() - data.got > 25 * 60000) load(); else render(); }, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (!data || Date.now() - data.got > 25 * 60000)) load(); });
 </script>
