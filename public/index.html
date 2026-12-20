@@ -100,7 +100,7 @@ footer a { color: var(--dim); }
       <p><b>★ Star</b> marks the best spot right now. It is picked from the forecast: wave height counts most, then wind, then the chance of rain. Tide and moon are shown but do not move the star.</p>
       <p>Each rating has a colour: green <b>Good</b>, amber <b>Fair</b>, orange <b>Poor</b>, red <b>Rough</b>.</p>
       <p><b>Good</b> calm or sheltered water and light wind. <b>Fair</b> fishable, with some chop or breeze. <b>Poor</b> uncomfortable: big seas, strong onshore wind or steady rain. <b>Rough</b> seas of 8 ft or more, or wind of 25 knots or more. Stay off the rocks.</p>
-      <p><b>The big number</b> is an estimate of the wave height at that shore. It starts from the forecast for the open sea off the spot (shown beside it, with the direction the waves come from and the seconds between them) and cuts it down by how squarely those waves hit that coast: head-on all of it, along the shore about a third, from behind the island about a tenth. It does not know the reef or the bottom, so inside a reef the water is calmer still.</p>
+      <p><b>The big number</b> is an estimate of the wave height at that shore. It starts from the forecast for the open sea off the spot (shown beside it, with the direction the waves come from and the seconds between them) and cuts it down by how squarely those waves hit that coast: head-on all of it, along the shore about a third, from behind the island about a tenth. Where the Department of Environment's map shows a reef crest off a spot, the crest breaks most of the swell, so the estimate is cut to about three tenths and reads "Inside the reef". That cut is a rule of thumb, not a measurement, and the estimate still knows nothing of the bottom or of currents in the channels.</p>
       <p><b>The bars</b> show the estimated wave height at that shore hour by hour. The bright bar on the left is now, each bar after it is one hour later, and the times under them tell you when. The tallest bar equals the max figure in the corner.</p>
       <p><b>Onshore</b> wind blows from the sea onto that shore and makes it rougher. <b>Offshore</b> wind blows from the land and flattens the water near the shore.</p>
       <p><b>The curve</b> is today's tide. The yellow dot is now, and H and L mark today's high and low water.</p>
@@ -128,7 +128,7 @@ footer a { color: var(--dim); }
       <p>White dots are our pinned spots; tap one to see it. Ringed dots are areas with no exact pin. Zones are from the Department of Environment's 2021 boundary map. Newer zones may exist: the Cayman DoE app is the final word.</p>
     </details>
   </section>
-  <footer>Open-sea forecast, updated about every 30 minutes; the height at the shore is an estimate from the wave direction and does not account for the reef. Each spot's GPS point is the map pin of that beach, dock or ramp; an area has none. Zones are read from the DoE's 2021 boundary map, not legal advice: check the Cayman DoE app. A guide only, not for navigation: check official marine warnings before you go. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
+  <footer>Open-sea forecast, updated about every 30 minutes; the height at the shore is an estimate from the wave direction, cut by a rule of thumb where a reef lies off the spot. Each spot's GPS point is the map pin of that beach, dock or ramp; an area has none. Zones are read from the DoE's 2021 boundary map, not legal advice: check the Cayman DoE app. A guide only, not for navigation: check official marine warnings before you go. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
 </main>
 <script>
 "use strict";
@@ -138,17 +138,17 @@ const ZONE = "America/Cayman", DAY = 86400000, OFF = 5 * 3600000; // Cayman is U
 const SPOTS = [
   { id: "gt", name: "George Town", lat: 19.2949, lon: -81.383, face: 270, seen: "Yellowtail snapper", zone: "Open coast" }, // Hog Sty Bay, on Harbour Drive: open coast on the DoE map
   { id: "sb", name: "Smith Barcadere", lat: 19.2766, lon: -81.391, face: 250, seen: "Mutton snapper", zone: "Line fishing zone" }, // the public beach, Jackson Point zone
-  { id: "ss", name: "South Sound Dock", lat: 19.2747, lon: -81.3629, face: 180, zone: "Line fishing zone; the reserve starts just west of the dock" }, // the dock and boat ramp: inside the line fishing zone in the Cayman DoE app
-  { id: "sp", name: "Spotts Beach", lat: 19.2727, lon: -81.3139, face: 180, seen: "Turbot", zone: "Open coast" }, // the public beach
+  { id: "ss", name: "South Sound Dock", lat: 19.2747, lon: -81.3629, face: 180, reef: 780, zone: "Line fishing zone; the reserve starts just west of the dock" }, // the dock and boat ramp: inside the line fishing zone in the Cayman DoE app
+  { id: "sp", name: "Spotts Beach", lat: 19.2727, lon: -81.3139, face: 180, reef: 200, seen: "Turbot", zone: "Open coast" }, // the public beach
   { id: "sd", name: "Spotts Dock", lat: 19.2722, lon: -81.3184, face: 180, seen: "Turbot", zone: "Open coast" }, // the dock on Shamrock Road
-  { id: "bt", name: "Bodden Town", lat: 19.2752, lon: -81.2519, face: 175, zone: "Open coast" }, // the public beach
-  { id: "ee", name: "East End", lat: 19.2942, lon: -81.1157, face: 135, zone: "Open coast" }, // the shore by Sea View Road
-  { id: "om", name: "Old Man Bay", lat: 19.3464, lon: -81.1862, face: 0, zone: "Open coast" }, // the North Side dock and boat ramp
-  { id: "bk", name: "Barkers", lat: 19.3858, lon: -81.3655, face: 10, zone: "Line fishing zone along the shore; reserve further out" }, // the national park pin; a line fishing strip along the shore on the DoE map
+  { id: "bt", name: "Bodden Town", lat: 19.2752, lon: -81.2519, face: 175, reef: 240, zone: "Open coast" }, // the public beach
+  { id: "ee", name: "East End", lat: 19.2942, lon: -81.1157, face: 135, reef: 80, zone: "Open coast" }, // the shore by Sea View Road
+  { id: "om", name: "Old Man Bay", lat: 19.3464, lon: -81.1862, face: 0, reef: 230, zone: "Open coast" }, // the North Side dock and boat ramp
+  { id: "bk", name: "Barkers", lat: 19.3858, lon: -81.3655, face: 10, reef: 1160, zone: "Line fishing zone along the shore; reserve further out" }, // the national park pin; a line fishing strip along the shore on the DoE map
   { id: "nw", name: "NW Point", lat: 19.3748, lon: -81.4194, face: 300, zone: "Open coast" }, // the ironshore at Lighthouse Point
   { id: "lp", name: "Lobster Pot Dock", lat: 19.3035, lon: -81.3828, face: 270, zone: "Shore line fishing zone" }, // the dock by the Lobster Pot on North Church Street
-  { id: "cc", name: "Colliers Channel", lat: 19.344, lon: -81.087, face: 50, area: true, zone: "Line fishing zone, north of Colliers" },
-  { id: "wb", name: "West Bay North", lat: 19.396, lon: -81.383, face: 0, area: true, zone: "Line fishing zone, west of Barkers" },
+  { id: "cc", name: "Colliers Channel", lat: 19.344, lon: -81.087, face: 50, reef: 480, area: true, zone: "Line fishing zone, north of Colliers" },
+  { id: "wb", name: "West Bay North", lat: 19.396, lon: -81.383, face: 0, reef: 450, area: true, zone: "Line fishing zone, west of Barkers" },
 ];
 const TIDE = { lat: 19.2951, lon: -81.3838 }; // one point in the water off George Town: the tide is the same around the island
 const CARD = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"], TIER = ["Good", "Fair", "Poor", "Rough"];
@@ -156,6 +156,8 @@ const card = deg => CARD[Math.round(deg / 22.5) % 16], toward = (from, face) => 
 const $ = id => document.getElementById(id), ft = m => (m * 3.28084).toFixed(1) + " ft";
 // An estimate, not a measurement: the share of the open-sea wave height that reaches a shore, by how squarely the waves come at it. Head-on all of it, along the shore about a third, from behind the island a tenth. It knows nothing of a spot's reef or bottom.
 const reach = e => (e >= 0 ? 0.35 + 0.65 * e : Math.max(0.1, 0.35 * (1 + e))), sf = m => (Math.round(m * 3.28084 * 2) / 2).toFixed(1) + " ft"; // an estimate goes in steps of half a foot
+// Inside a reef: where the DoE's map has a reef crest off a spot (`reef`, metres out), the crest breaks most of the swell. A rule of thumb, not a measurement: 3 tenths of the estimate gets through.
+const REEF = 0.3, inReef = p => (p.reef ? REEF : 1);
 const route = p => "https://www.google.com/maps/dir/?api=1&destination=" + p.lat + "," + p.lon;
 const gps = p => Math.abs(p.lat).toFixed(3) + "°" + (p.lat >= 0 ? "N" : "S") + " " + Math.abs(p.lon).toFixed(3) + "°" + (p.lon >= 0 ? "E" : "W");
 const clock = ms => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE }).format(new Date(ms));
@@ -222,12 +224,12 @@ function rank(now) {
   let hi = -1; for (let j = 0; j < data.ht.length && data.ht[j] * 1000 <= now; j++) hi = j;
   if (hi < 0) return [];
   return SPOTS.map((p, n) => { const d = data.wx[n], wave = d.wave[hi] ?? 0, noWind = d.wind[hi] == null, kn = d.wind[hi] ?? 0, from = d.from[hi] ?? 0, dir = d.dir[hi] ?? from, per = d.per[hi], rain = Math.round(Math.max(0, ...d.rain.slice(hi + 1, hi + 7).map(v => v ?? 0)));
-    const f = wave * 3.28084, sw = toward(from, p.face), ww = toward(dir, p.face), lee = sw < -0.35, seas = lee ? f - 2 : f;
+    const f = wave * 3.28084 * inReef(p), sw = toward(from, p.face), ww = toward(dir, p.face), lee = sw < -0.35, seas = lee ? f - 2 : f;
     const score = 100 - Math.min(45, Math.max(0, f - 1.5) * 9) * (0.45 + 0.55 * Math.max(0, sw)) - Math.min(35, Math.max(0, kn - 8) * 2.2) * (0.45 + 0.55 * Math.max(0, ww)) - rain * 0.15;
     const word = seas >= 8 || kn >= 25 ? "Rough" : seas >= 6 || score < 55 ? "Poor" : score >= 75 && seas < 4 ? "Good" : "Fair";
-    const sea = f < 2 ? "calm seas" : lee ? "sheltered side" : f < 4 ? "light chop" : f < 6 ? "moderate seas" : f < 8 ? "rough seas" : "high seas", shore = ww > 0.5 ? "onshore" : ww < -0.5 ? "offshore" : "cross-shore";
+    const sea = lee && wave * 3.28084 >= 2 ? "sheltered side" : p.reef && wave * 3.28084 >= 2 ? "inside the reef" : f < 2 ? "calm seas" : lee ? "sheltered side" : f < 4 ? "light chop" : f < 6 ? "moderate seas" : f < 8 ? "rough seas" : "high seas", shore = ww > 0.5 ? "onshore" : ww < -0.5 ? "offshore" : "cross-shore";
     const why = sea + ", " + (noWind ? "no wind data right now" : rain >= 50 ? "rain likely" : (kn < 8 ? "light " : kn < 15 ? "moderate " : kn < 25 ? "strong " : "gale ") + shore + " wind");
-    return { ...p, t0: data.ht[hi] * 1000, noWind, wave, est: wave * reach(sw), kn, dir, from, per, rain, score, word, shore, why, waves: d.wave.slice(hi, hi + 12).map((v, j) => (v == null ? null : v * reach(toward(d.from[hi + j] ?? from, p.face)))).filter(v => v != null), old: Math.floor((now - data.ht[hi] * 1000) / 3600000) }; })
+    return { ...p, t0: data.ht[hi] * 1000, noWind, wave, est: wave * inReef(p) * reach(sw), kn, dir, from, per, rain, score, word, shore, why, waves: d.wave.slice(hi, hi + 12).map((v, j) => (v == null ? null : v * inReef(p) * reach(toward(d.from[hi + j] ?? from, p.face)))).filter(v => v != null), old: Math.floor((now - data.ht[hi] * 1000) / 3600000) }; })
     .sort((a, b) => TIER.indexOf(a.word) - TIER.indexOf(b.word) || b.score - a.score).map((p, i) => ({ ...p, rank: i + 1 }));
 }
 
@@ -278,7 +280,7 @@ function render() {
   $("star").hidden = cur !== best;
   $("place").innerHTML = cur.area ? cur.name : '<a href="' + route(cur) + '" aria-label="Directions to ' + cur.name + '">' + cur.name + '</a>';
   $("wave").textContent = sf(cur.est);
-  $("swell").textContent = cur.old >= 3 ? "Waves · " + cur.old + "h old" : "At shore, estimated";
+  $("swell").textContent = cur.old >= 3 ? "Waves · " + cur.old + "h old" : cur.reef ? "Inside the reef, estimated" : "At shore, estimated";
   $("wind").textContent = cur.noWind ? "Wind –" : "Wind " + card(cur.dir) + " " + Math.round(cur.kn) + " kn";
   $("shore").textContent = "Open sea " + ft(cur.wave) + " · " + card(cur.from) + (cur.per == null ? "" : " " + Math.round(cur.per) + " s");
   drawTide(E, now);
@@ -293,9 +295,9 @@ function render() {
     + '<div class="kv"><span class="k">Wind on this shore</span><span class="v">' + (cur.noWind ? "No wind data" : cur.shore[0].toUpperCase() + cur.shore.slice(1)) + '</span></div>'
     + '<div class="kv"><span class="k">Zone</span><span class="v">' + cur.zone + '</span></div>'
     + '<div class="links">' + (cur.area ? '<span class="pill">Area, no exact pin</span>' : '<a class="pill fill" href="' + route(cur) + '">Directions</a>') + '<button class="pill" id="zonemap">Zone map</button><button class="pill" id="near">' + (near ? near : "Nearest to me") + '</button></div>'
-    + '<div class="box"><div class="cap"><span>At shore, estimated, next 12 h</span><span>max ' + sf(peak) + '</span></div><div class="bars" role="img" aria-label="Estimated waves at the shore over the next 12 hours">' + cur.waves.map(v => '<i style="height:' + Math.max(4, v / peak * 44).toFixed(0) + 'px"></i>').join("") + '</div><div class="barlab">' + cur.waves.filter((_, i) => i % 3 === 0).map((_, k) => '<span>' + (k ? new Intl.DateTimeFormat("en-US", { hour: "numeric", timeZone: ZONE }).format(new Date(cur.t0 + k * 3 * 3600000)) : "Now") + '</span>').join("") + '</div></div>'
+    + '<div class="box"><div class="cap"><span>' + (cur.reef ? 'Inside the reef' : 'At shore') + ', estimated, next 12 h</span><span>max ' + sf(peak) + '</span></div><div class="bars" role="img" aria-label="Estimated waves at the shore over the next 12 hours">' + cur.waves.map(v => '<i style="height:' + Math.max(4, v / peak * 44).toFixed(0) + 'px"></i>').join("") + '</div><div class="barlab">' + cur.waves.filter((_, i) => i % 3 === 0).map((_, k) => '<span>' + (k ? new Intl.DateTimeFormat("en-US", { hour: "numeric", timeZone: ZONE }).format(new Date(cur.t0 + k * 3 * 3600000)) : "Now") + '</span>').join("") + '</div></div>'
     + '<h2>Spots, best first. Tap one to put it on top; tap the top one to go back to the best.</h2>'
-    + list.map((p, i) => '<button class="spot' + (i ? "" : " cur") + '" data-id="' + p.id + '" data-top="' + (i ? "" : "1") + '"><span class="n">' + p.rank + '</span><span class="name"><b>' + (p === best ? "★ " : "") + p.name + '</b><small>' + sf(p.est) + ' at shore' + (p.noWind ? "" : ' · ' + card(p.dir) + ' ' + Math.round(p.kn) + ' kn ' + p.shore) + '</small></span><span class="rate ' + p.word + '">' + p.word + '</span></button>').join("")
+    + list.map((p, i) => '<button class="spot' + (i ? "" : " cur") + '" data-id="' + p.id + '" data-top="' + (i ? "" : "1") + '"><span class="n">' + p.rank + '</span><span class="name"><b>' + (p === best ? "★ " : "") + p.name + '</b><small>' + sf(p.est) + (p.reef ? ' inside the reef' : ' at shore') + (p.noWind ? "" : ' · ' + card(p.dir) + ' ' + Math.round(p.kn) + ' kn ' + p.shore) + '</small></span><span class="rate ' + p.word + '">' + p.word + '</span></button>').join("")
     + '<div class="links"><button class="pill" id="suggest">Suggest a spot</button></div><p class="hint">Know a good shore spot that anyone may use? Stand there and tap: it opens WhatsApp with your location in a message to the person who runs this page. Each one is checked against the marine park zones before it is added.</p>';
   $("age").textContent = "Loaded " + clock(data.got) + " Cayman time.";
   CUR = cur; drawMap();
