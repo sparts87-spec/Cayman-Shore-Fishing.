@@ -105,7 +105,7 @@ footer a { color: var(--dim); }
       <p><b>★ Star</b> marks the best spot right now. It is picked from the forecast: wave height counts most, then wind, then the chance of rain. Tide and moon are shown but do not move the star.</p>
       <p>Each rating has a colour: green <b>Good</b>, amber <b>Fair</b>, orange <b>Poor</b>, red <b>Rough</b>.</p>
       <p><b>Good</b> calm or sheltered water and light wind. <b>Fair</b> fishable, with some chop or breeze. <b>Poor</b> uncomfortable: big seas, strong onshore wind or steady rain. <b>Rough</b> seas of 8 ft or more, or wind of 25 knots or more. Stay off the rocks.</p>
-      <p><b>The big number</b> is an estimate of the wave height at that shore. It starts from the forecast for the open sea off the spot (shown beside it, with the direction the waves come from and the seconds between them) and cuts it down by how squarely those waves hit that coast: head-on all of it, along the shore about a third, from behind the island about a tenth. Where the Department of Environment's map shows a reef crest off a spot, the crest breaks most of the swell, so the estimate is cut to about three tenths and reads "Inside the reef". That cut is a rule of thumb, not a measurement, and the estimate still knows nothing of the bottom or of currents in the channels.</p>
+      <p><b>The big number</b> is an estimate of the wave height at that shore. It starts from the forecast for the open sea off the spot (shown beside it, with the direction the waves come from and the seconds between them) and cuts it down by how squarely those waves hit that coast: head-on all of it, along the shore about a third, from behind the island about a tenth. Where the Department of Environment's map shows a reef crest off a spot, the crest breaks most of the swell, so the estimate is cut to about three tenths and reads "Inside the reef". Inside a reef the wind then adds its own short chop, more the harder it blows and the wider the lagoon, and none when it blows off the land. That cut and that chop are rules of thumb, not measurements, and the estimate still knows nothing of the bottom or of currents in the channels.</p>
       <p><b>The bars</b> show the estimated wave height at that shore hour by hour. The bright bar on the left is now, each bar after it is one hour later, and the times under them tell you when. The tallest bar equals the max figure in the corner.</p>
       <p><b>Onshore</b> wind blows from the sea onto that shore and makes it rougher. <b>Offshore</b> wind blows from the land and flattens the water near the shore.</p>
       <p><b>The curve</b> is today's tide. The yellow dot is now, and H and L mark today's high and low water.</p>
@@ -148,7 +148,7 @@ const SPOTS = [
   { id: "sp", name: "Spotts Beach", lat: 19.2727, lon: -81.3139, face: 180, reef: 200, seen: "Turbot", zone: "Open coast" }, // the public beach
   { id: "sd", name: "Spotts Dock", lat: 19.2722, lon: -81.3184, face: 180, seen: "Turbot", zone: "Open coast" }, // the dock on Shamrock Road
   { id: "bt", name: "Bodden Town", lat: 19.2752, lon: -81.2519, face: 175, reef: 240, zone: "Open coast" }, // the public beach
-  { id: "ee", name: "East End", lat: 19.2942, lon: -81.1157, face: 135, reef: 80, zone: "Open coast" }, // the shore by Sea View Road
+  { id: "ee", name: "East End Dock", lat: 19.29657, lon: -81.10727, face: 150, reef: 210, zone: "Open coast" }, // the public dock, from the owner's own pin; reef crest about 210 m out
   { id: "om", name: "Old Man Bay", lat: 19.3464, lon: -81.1862, face: 0, reef: 230, zone: "Open coast" }, // the North Side dock and boat ramp
   { id: "bk", name: "Barkers", lat: 19.3858, lon: -81.3655, face: 10, reef: 1160, zone: "Line fishing zone along the shore; reserve further out" }, // the national park pin; a line fishing strip along the shore on the DoE map
   { id: "nw", name: "NW Point", lat: 19.3748, lon: -81.4194, face: 300, zone: "Open coast" }, // the ironshore at Lighthouse Point
@@ -164,6 +164,9 @@ const $ = id => document.getElementById(id), ft = m => (m * 3.28084).toFixed(1) 
 const reach = e => (e >= 0 ? 0.35 + 0.65 * e : Math.max(0.1, 0.35 * (1 + e))), sf = m => { const h = Math.round(m * 3.28084 * 2) / 2; return h < 0.5 ? "<0.5 ft" : h.toFixed(1) + " ft"; }; // an estimate goes in steps of half a foot; under the first step it says so, since 0.0 would read as a measured flat calm
 // Inside a reef: where the DoE's map has a reef crest off a spot (`reef`, metres out), the crest breaks most of the swell. A rule of thumb, not a measurement: 3 tenths of the estimate gets through.
 const REEF = 0.3, inReef = p => (p.reef ? REEF : 1);
+// Wind chop inside a lagoon: the wind raises short waves over the water between the reef and the shore (over the reef's distance when it blows onshore, over more of the lagoon when it blows across, none when it blows off the land), by the fetch-limited rule H = 0.0016 U sqrt(F / g). It joins what is left of the swell the way energies add.
+const chop = (p, kn, ww) => (!p.reef || kn == null || !(ww > -0.3) ? 0 : 0.0016 * kn * 0.5144 * Math.sqrt(Math.max(p.reef, (1 - Math.max(ww, 0)) * 800) / 9.81));
+
 const route = p => "https://www.google.com/maps/dir/?api=1&destination=" + p.lat + "," + p.lon;
 const gps = p => Math.abs(p.lat).toFixed(3) + "°" + (p.lat >= 0 ? "N" : "S") + " " + Math.abs(p.lon).toFixed(3) + "°" + (p.lon >= 0 ? "E" : "W");
 const clock = ms => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE }).format(new Date(ms));
@@ -244,7 +247,7 @@ function rank(now) {
     const word = seas >= 8 || kn >= 25 ? "Rough" : seas >= 6 || score < 55 ? "Poor" : score >= 75 && seas < 4 ? "Good" : "Fair";
     const sea = lee && wave * 3.28084 >= 2 ? "sheltered side" : p.reef && wave * 3.28084 >= 2 ? "inside the reef" : f < 2 ? "calm seas" : lee ? "sheltered side" : f < 4 ? "light chop" : f < 6 ? "moderate seas" : f < 8 ? "rough seas" : "high seas", shore = ww > 0.5 ? "onshore" : ww < -0.5 ? "offshore" : "cross-shore";
     const why = sea + ", " + (noWind ? "no wind data right now" : rain >= 50 ? "rain likely" : (kn < 8 ? "light " : kn < 15 ? "moderate " : kn < 25 ? "strong " : "gale ") + shore + " wind");
-    return { ...p, t0: data.ht[hi] * 1000, noWind, wave, est: wave * inReef(p) * reach(sw), kn, dir, from, per, rain, score, word, shore, why, waves: d.wave.slice(hi, hi + 12).map((v, j) => (v == null ? null : v * inReef(p) * reach(toward(d.from[hi + j] ?? from, p.face)))).filter(v => v != null), old: Math.floor((now - data.ht[hi] * 1000) / 3600000) }; })
+    return { ...p, t0: data.ht[hi] * 1000, noWind, wave, est: Math.hypot(wave * inReef(p) * reach(sw), chop(p, kn, ww)), kn, dir, from, per, rain, score, word, shore, why, waves: d.wave.slice(hi, hi + 12).map((v, j) => (v == null ? null : Math.hypot(v * inReef(p) * reach(toward(d.from[hi + j] ?? from, p.face)), chop(p, kn, ww)))).filter(v => v != null), old: Math.floor((now - data.ht[hi] * 1000) / 3600000) }; })
     .sort((a, b) => TIER.indexOf(a.word) - TIER.indexOf(b.word) || b.score - a.score).map((p, i) => ({ ...p, rank: i + 1 }));
 }
 
