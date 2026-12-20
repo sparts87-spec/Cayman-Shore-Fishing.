@@ -161,7 +161,7 @@ const CARD = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W"
 const card = deg => CARD[Math.round(deg / 22.5) % 16], toward = (from, face) => Math.cos((from - face) * Math.PI / 180);
 const $ = id => document.getElementById(id), ft = m => (m * 3.28084).toFixed(1) + " ft";
 // An estimate, not a measurement: the share of the open-sea wave height that reaches a shore, by how squarely the waves come at it. Head-on all of it, along the shore about a third, from behind the island a tenth. It knows nothing of a spot's reef or bottom.
-const reach = e => (e >= 0 ? 0.35 + 0.65 * e : Math.max(0.1, 0.35 * (1 + e))), sf = m => (Math.round(m * 3.28084 * 2) / 2).toFixed(1) + " ft"; // an estimate goes in steps of half a foot
+const reach = e => (e >= 0 ? 0.35 + 0.65 * e : Math.max(0.1, 0.35 * (1 + e))), sf = m => { const h = Math.round(m * 3.28084 * 2) / 2; return h < 0.5 ? "<0.5 ft" : h.toFixed(1) + " ft"; }; // an estimate goes in steps of half a foot; under the first step it says so, since 0.0 would read as a measured flat calm
 // Inside a reef: where the DoE's map has a reef crest off a spot (`reef`, metres out), the crest breaks most of the swell. A rule of thumb, not a measurement: 3 tenths of the estimate gets through.
 const REEF = 0.3, inReef = p => (p.reef ? REEF : 1);
 const route = p => "https://www.google.com/maps/dir/?api=1&destination=" + p.lat + "," + p.lon;
