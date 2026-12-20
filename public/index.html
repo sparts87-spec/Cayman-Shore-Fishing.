@@ -134,7 +134,7 @@ footer a { color: var(--dim); }
       <p>White dots are our pinned spots; tap one to see it. Ringed dots are areas with no exact pin. Zones are from the Department of Environment's 2021 boundary map. Newer zones may exist: the Cayman DoE app is the final word.</p>
     </details>
   </section>
-  <footer>Open-sea forecast, updated about every 30 minutes; the height at the shore is an estimate from the wave direction, cut by a rule of thumb where a reef lies off the spot. Each spot's GPS point is the map pin of that beach, dock or ramp; an area has none. Zones are read from the DoE's 2021 boundary map, not legal advice: check the Cayman DoE app. A guide only, not for navigation: check official marine warnings before you go. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
+  <footer>Open-sea forecast, updated about every 30 minutes; the height at the shore is an estimate from the wave direction, cut by a rule of thumb where a reef lies off the spot. Each spot's GPS point is the map pin of that beach, dock or ramp; an area has none. Zones are read from the DoE's 2021 boundary map, not legal advice: check the Cayman DoE app. A guide only, not for navigation: check official marine warnings before you go. This page counts visits, with no cookies and nothing about you. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <span id="age"></span></footer>
 </main>
 <script>
 "use strict";
@@ -382,6 +382,24 @@ $("help").open = store.get("cf-help") !== false;
 $("help").addEventListener("toggle", () => store.set("cf-help", $("help").open));
 $("mapbox").addEventListener("toggle", () => { lastOn = null; drawMap(); });
 render();
+// Visit counting, with no cookies and nothing about the person: a free public counter (Abacus) is told only "one more", once per device for each day, each month and the first visit ever. Never on a test address, never with ?nocount, and a failure changes nothing.
+const COUNT = "https://abacus.jasoncameron.dev", SPACE = "cayman-shore-fishing";
+const countVisit = () => { try {
+  if (location.hostname !== "cayman-shore-fishing.onrender.com" || /[?&]nocount\b/.test(location.search)) return;
+  const day = new Date(Date.now() - OFF).toISOString().slice(0, 10), month = day.slice(0, 7), seen = JSON.parse(localStorage.getItem("cf-seen") || "{}"), hit = k => fetch(COUNT + "/hit/" + SPACE + "/" + k).catch(() => {});
+  if (!seen.first) hit("devices");
+  if (seen.month !== month) hit("m-" + month);
+  if (seen.day !== day) hit("d-" + day);
+  localStorage.setItem("cf-seen", JSON.stringify({ first: 1, day, month }));
+} catch (e) {} };
+// The counts, for the owner: add #stats to the address.
+const showStats = async () => { if (location.hash !== "#stats") return; const day = new Date(Date.now() - OFF).toISOString().slice(0, 10), days = [0, 1, 2, 3, 4, 5, 6].map(i => new Date(Date.now() - OFF - i * 86400000).toISOString().slice(0, 10));
+  const get = k => fetch(COUNT + "/get/" + SPACE + "/" + k).then(r => (r.ok ? r.json() : { value: 0 })).then(j => +j.value || 0).catch(() => null);
+  const [all, month, ...week] = await Promise.all([get("devices"), get("m-" + day.slice(0, 7)), ...days.map(d => get("d-" + d))]);
+  const box = document.createElement("div"); box.className = "kv alertrow"; box.style.cssText = "display:block;margin:12px 20px;line-height:1.7";
+  box.innerHTML = "<b>Visitors</b> (devices, counted once each)<br>Today: " + (week[0] ?? "?") + "<br>" + days.slice(1).map((d, i) => d.slice(5) + ": " + (week[i + 1] ?? "?")).join(" \u00b7 ") + "<br>This month: " + (month ?? "?") + "<br>Since counting began: " + (all ?? "?");
+  document.querySelector("main").prepend(box); };
+countVisit(); showStats();
 load();
 loadOfficial(); // on its own, so that an alert still shows when the forecast provider fails
 setInterval(() => { if (!data || Date.now() - data.got > 25 * 60000) load(); else render(); }, 5 * 60000);
