@@ -41,7 +41,9 @@ svg.tide { display: block; width: 100%; height: auto; background: var(--ground);
 .tidewrap span { position: absolute; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--ink); pointer-events: none; }
 .tidewrap .up { transform: translate(-50%, calc(-100% - 10px)); }
 .tidewrap .dn { transform: translate(-50%, 6px); }
-.hours { display: flex; justify-content: space-around; padding: 2px 13px 10px; color: var(--ink); font-size: 13px; font-weight: 500; }
+.hours { position: relative; height: 30px; color: var(--ink); font-size: 13px; font-weight: 500; }
+.hours span { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
+.hours span:nth-child(1) { left: 25%; } .hours span:nth-child(2) { left: 50%; } .hours span:nth-child(3) { left: 75%; }
 section { padding: 0 20px; }
 .kv { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; font-size: 15px; }
 .kv .k { color: var(--dim); flex: 0 0 auto; }
