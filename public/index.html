@@ -174,9 +174,9 @@ const clock = ms => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: 
 const dayStart = now => Math.floor((now - OFF) / DAY) * DAY + OFF;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-// What is closed today under the DoE's catch rules, by the month in Cayman: Nassau grouper 1 Dec to 30 Apr, lobster 1 Mar to 30 Nov.
+// What is closed today under the DoE's catch rules, by the month in Cayman: Nassau grouper 1 Dec to 30 Apr, lobster 1 Mar to 30 Nov, conch and whelk 1 May to 31 Oct.
 const rulesNow = now => { const m = +new Intl.DateTimeFormat("en-US", { timeZone: ZONE, month: "numeric" }).format(new Date(now));
-  return (m === 12 || m <= 4 ? "Nassau grouper closed until 30 Apr" : "Nassau grouper open: 16 to 24 in, 5 a day") + " \u00b7 " + (m >= 3 && m <= 11 ? "lobster closed until 30 Nov" : "lobster open until end of Feb") + " \u00b7 fish under 8 in go back \u00b7 no sharks or rays"; };
+  return (m === 12 || m <= 4 ? "Nassau grouper closed until 30 Apr" : "Nassau grouper open: 16 to 24 in, 5 a day") + " \u00b7 " + (m >= 3 && m <= 11 ? "lobster closed until 30 Nov" : "lobster open until end of Feb") + " \u00b7 " + (m >= 5 && m <= 10 ? "conch and whelk closed until 31 Oct" : "conch and whelk open until 30 Apr: 5 conch a person a day, none from a marine reserve") + " \u00b7 fish under 8 in go back \u00b7 no sharks or rays"; };
 // The highs and lows of an hourly sea level (times in s, heights in m), each set between its hours by a parabola.
 function extremes(t, v) { const out = [];
   for (let i = 1; i < v.length - 1; i++) { const a = v[i - 1], b = v[i], c = v[i + 1]; if (a == null || b == null || c == null) continue;
