@@ -1,13 +1,13 @@
 {
  "alerts": [
   {
-   "text": "A Small Craft Advisory is in effect for the Cayman Islands",
-   "what": "4 to 6 Feet",
-   "where": "Southern and eastern coasts"
+   "text": "A Small Craft Alert is in effect.",
+   "what": "Rough with wave heights of 6 to 8 feet",
+   "where": null
   }
  ],
  "waves": "Rough with wave heights of 6 to 8 feet.",
  "wind": "Northeast at 5 to 10kts, then 15 to 20kts.",
  "day": "2026-12-25",
- "checked": "2026-12-25T08:55:57.134Z"
+ "checked": "2026-12-25T21:34:17.096Z"
 }
