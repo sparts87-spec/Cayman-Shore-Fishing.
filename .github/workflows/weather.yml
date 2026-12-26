@@ -1,0 +1,31 @@
+name: Weather copy
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/weather.mjs", ".github/workflows/weather.yml"]
+permissions:
+  contents: write
+concurrency: weather
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/weather.mjs
+      # The copy lives alone on its own branch, as one commit that is replaced each time: main does not change, so the site is not rebuilt.
+      - name: Put the copy on the weather-data branch
+        run: |
+          cd out
+          git init -q -b weather-data
+          git config user.name "weather-copy-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add weather.json
+          git commit -q -m "Weather copy"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" weather-data
