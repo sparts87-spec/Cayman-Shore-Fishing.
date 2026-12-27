@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
-:root { --ground:#007A85; --deep:#005560; --box:#00646F; --ink:#fff; --soft:#EAF7F8; --dim:#DCF2F4; --sea:#6FE9DA; --sun:#FFD23F; --fish:#35AFA8; }
+:root { --ground:#007A85; --deep:#005560; --box:#00646F; --ink:#fff; --soft:#EAF7F8; --dim:#DCF2F4; --sea:#6FE9DA; --sun:#FFD23F; --fish:#7FE0D4; }
 @media (prefers-color-scheme: dark) { :root { --ground:#0A4E57; --deep:#06363D; --box:#0B4750; --ink:#F1F6F6; --soft:#D2E6E8; --dim:#D0E7EA; --sea:#5FDCCF; --sun:#FFCC33; } }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--deep); }
@@ -41,6 +41,8 @@ svg.tide { display: block; width: 100%; height: auto; background: var(--ground);
 .tidewrap span { position: absolute; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--ink); pointer-events: none; }
 .tidewrap .up { transform: translate(-50%, calc(-100% - 10px)); }
 .tidewrap .dn { transform: translate(-50%, 6px); }
+/* Moving water and glowing fish, drawn by water.js. Without it these rules do nothing. */
+.tidewrap.fx { background: var(--ground); } .tidewrap.fx canvas { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% + 30px); } .tidewrap.fx svg.tide { position: relative; background: none; } .tidewrap.fx .deep, .tidewrap.fx .fish { display: none; }
 .kv.alertrow { background: rgba(255, 210, 63, .14); border-radius: 10px; padding: 9px 10px; margin: 0 -10px 4px; }
 .kv .warn { color: #FFD23F; font-weight: 600; }
 .kv a.off { color: var(--ink); text-decoration: underline; }
@@ -52,6 +54,8 @@ section { padding: 0 20px; }
 .kv .k { color: var(--dim); flex: 0 0 auto; }
 .kv .v { margin-left: auto; text-align: right; font-weight: 600; }
 .kv .why { margin-left: auto; text-align: right; color: var(--ink); }
+.bite { padding: 4px 0; } .bite .kv { padding: 9px 0; font-size: 16px; } .bite .kv + .kv { border-top: 1px solid rgba(255,255,255,.2); } .bite .k { color: var(--ink); }
+.bite small { display: block; color: var(--dim); font-size: 14px; font-weight: 400; line-height: 1.35; }
 .rate { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; color: #06363D; flex: 0 0 auto; }
 .rate.Good { background: #8BE5A0; } .rate.Fair { background: #FFD23F; } .rate.Poor { background: #FFA27F; } .rate.Rough { background: #FF7A7A; }
 .links { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 0 4px; }
@@ -110,10 +114,10 @@ footer a { color: var(--dim); }
       <p><b>The bars</b> show the estimated wave height at that shore hour by hour. The bright bar on the left is now, each bar after it is one hour later, and the times under them tell you when. The tallest bar equals the max figure in the corner.</p>
       <p><b>Onshore</b> wind blows from the sea onto that shore and makes it rougher. <b>Offshore</b> wind blows from the land and flattens the water near the shore.</p>
       <p><b>The curve</b> is today's tide. The yellow dot is now, and H and L mark today's high and low water.</p>
-      <p><b>The fish</b> swimming under the tide line show how good the bite should be right now. Three fish is an ordinary time. Three more join for each sign that lines up: the tide turning (within an hour of a high or low), low light (within an hour of sunrise or sunset), and moonrise or moonset (within an hour). A whole school means all three at once. Each sign lasts about two hours, so the Bite signs row says until when the signs of now hold, Next window says when the next one opens, and Best ahead shows a later stretch where more signs line up. Check them before you leave the house. This is fishing lore, the kind an almanac prints, not a promise.</p>
+      <p><b>The fish</b> swimming under the tide line show how good the bite should be right now. Three fish is an ordinary time. Three more join for each sign that lines up: the tide turning (within an hour of a high or low), low light (within an hour of sunrise or sunset), and moonrise or moonset (within an hour). A whole school means all three at once. Each sign lasts about two hours, so the Bite signs now row says until when the signs of now hold, Next window says when the next one opens, and Best ahead shows a later stretch where more signs line up. Check them before you leave the house. This is fishing lore, the kind an almanac prints, not a promise.</p>
       <p><b>Almanac best day</b> shows on days when the moon is growing from new to full, which the almanac counts as the best fishing days of the month.</p>
       <p><b>Rules now</b> lists what is closed today under the Department of Environment's catch rules. It is a reminder, not the full list: other species are protected too, so check doe.ky or the Cayman DoE app. <b>Official</b> is the National Weather Service's own sea forecast, copied from weather.gov.ky about every half hour, and a yellow line appears above the rating whenever they have an alert in effect. An alert does not change the ratings: it covers the open sea, and a sheltered shore can still be calm. Tap through for the full text before you go.</p>
-      <p><b>Where you may fish:</b> places inside a marine reserve are left out, because shore fishing is not allowed there. A <b>spot</b> has an exact pin: tap its name at the top for directions. An <b>area</b> is a stretch of coast where line fishing is allowed, with no exact pin. Zones follow the Department of Environment's 2021 boundary map; newer zones may exist, so check the Cayman DoE app before you cast.</p>
+      <p><b>Where you may fish:</b> places inside a marine reserve are left out, because shore fishing is not allowed there. A <b>spot</b> has an exact pin: tap its name at the top for directions (at Barkers they go to an approach point, so read Getting there first). An <b>area</b> is a stretch of coast where line fishing is allowed, with no exact pin. Zones follow the Department of Environment's 2021 boundary map; newer zones may exist, so check the Cayman DoE app before you cast.</p>
       <p><b>The zone map</b> near the bottom shows where you can and can't fish from shore, in the Department of Environment's own colours, with our spots on it.</p>
       <p><b>Pick a spot</b> by tapping it in the list. It moves to the top. Tap the top one to go back to the best spot.</p>
       <p><b>Keep it on your phone:</b> on iPhone tap Share, then Add to Home Screen. On Android open the browser menu, then Add to Home screen.</p>
@@ -151,7 +155,7 @@ const SPOTS = [
   { id: "bt", name: "Bodden Town", lat: 19.2752, lon: -81.2519, face: 175, reef: 240, zone: "Open coast" }, // the public beach
   { id: "ee", name: "East End Dock", lat: 19.29657, lon: -81.10727, face: 150, reef: 210, zone: "Open coast" }, // the public dock, from the owner's own pin; reef crest about 210 m out
   { id: "om", name: "Old Man Bay", lat: 19.34665, lon: -81.18622, face: 0, reef: 230, zone: "Open coast. This is the North Side Dock" }, // the North Side Dock and boat ramp, at the owner's own pin
-  { id: "bk", name: "Barkers", lat: 19.3858, lon: -81.3655, face: 10, reef: 1160, zone: "Line fishing zone along the shore; reserve further out" }, // the national park pin; a line fishing strip along the shore on the DoE map
+  { id: "bk", name: "Barkers", lat: 19.3858, lon: -81.3655, approach: { lat: 19.39442, lon: -81.381283 }, getting: "Directions go to an approach point, not the fishing pin, because Google's usual route leads to a private, gated road. Use the broad unpaved track beyond the Pappagallo restaurant: dusty when dry, with potholes, worse in the rainy season. Not officially confirmed. Turn back at any gate, guard or private sign.", face: 10, reef: 1160, zone: "Line fishing zone along the shore; reserve further out" }, // the national park pin; a line fishing strip along the shore on the DoE map
   { id: "nw", name: "NW Point", lat: 19.3748, lon: -81.4194, face: 300, zone: "Open coast" }, // the ironshore at Lighthouse Point
   { id: "lp", name: "Lobster Pot Dock", lat: 19.3035, lon: -81.3828, face: 270, zone: "Shore line fishing zone" }, // the dock by the Lobster Pot on North Church Street
   { id: "bm", name: "Bo Miller Beach", lat: 19.34773, lon: -81.17303, face: 5, zone: "Open coast; a marine reserve starts about 750 yards to the east" }, // the public beach east of Old Man Bay, from the owner's own pin; no reef straight off it
@@ -172,7 +176,8 @@ const REEF = 0.3, inReef = p => (p.sound ? 0 : p.reef ? REEF : 1), IN = p => (p.
 // Wind chop inside a lagoon: the wind raises short waves over the water between the reef and the shore (over the reef's distance when it blows onshore, over more of the lagoon when it blows across, none when it blows off the land), by the fetch-limited rule H = 0.0016 U sqrt(F / g). It joins what is left of the swell the way energies add.
 const chop = (p, kn, ww) => (!p.reef || kn == null || !(ww > -0.3) ? 0 : 0.0016 * kn * 0.5144 * Math.sqrt(Math.max(p.reef, (1 - Math.max(ww, 0)) * 800) / 9.81));
 
-const route = p => "https://www.google.com/maps/dir/?api=1&destination=" + p.lat + "," + p.lon;
+// Directions stop at a spot's approach point where it has one, because the road Google picks to the pin is not one to use.
+const route = p => { const to = p.approach || p; return "https://www.google.com/maps/dir/?api=1&destination=" + to.lat + "," + to.lon; };
 const gps = p => Math.abs(p.lat).toFixed(3) + "°" + (p.lat >= 0 ? "N" : "S") + " " + Math.abs(p.lon).toFixed(3) + "°" + (p.lon >= 0 ? "E" : "W");
 const clock = ms => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE }).format(new Date(ms));
 const dayStart = now => Math.floor((now - OFF) / DAY) * DAY + OFF;
@@ -281,6 +286,7 @@ const biteAhead = (now, E, start) => { const H = 3600000, ev = [...E.map(e => ({
   const run = i => { let j = i; while (j + 1 < segs.length && segs[j + 1].n) j++; return segs[j].to; }, i = segs.findIndex((s, j) => j > 0 && s.n && (segs[j - 1].n === 0 || (j === 1 && s.n > segs[0].n)));
   const top = Math.max(0, ...segs.slice(1).map(s => s.n)), b = segs.findIndex((s, j) => j > 0 && s.n === top && top > 0);
   return { n: segs[0].n, until: segs[0].n ? segs[0].to : null, next: i > 0 ? { ...segs[i], to: run(i) } : null, best: b > 0 && i > 0 && b !== i && segs[b].n > segs[i].n ? segs[b] : null }; };
+let WATER = null; import("./water.js").then(m => { WATER = m; m.fx(); }).catch(() => {}); // the moving water: the page is complete without it
 let BITE = null, AHEAD = null; // the bite signs at the last draw, and their windows ahead
 
 function drawTide(E, now) {
@@ -292,9 +298,9 @@ function drawTide(E, now) {
   // Fish swim through the water under the line: 3 always, 3 more for each bite sign, a school for all 3.
   BITE = biteAt(now, E, start, moon(now).turn); AHEAD = biteAhead(now, E, start); const signs = [BITE.tide, BITE.light, BITE.moon].filter(Boolean).length, fishN = [3, 6, 9, 14][signs];
   let fish = ""; for (let i = 0; i < fishN; i++) { const fy = 76 + 22 * ((i * 0.377 + 0.3) % 1), dur = 34 + 22 * ((i * 0.53) % 1);
-    fish += '<g fill="var(--fish)"><path d="M-4 0Q1 -4.5 6 0Q1 4.5 -4 0Z M-3.5 0L-8 -3.5L-8 3.5Z"/><animateTransform attributeName="transform" type="translate" from="-12 ' + fy.toFixed(1) + '" to="372 ' + fy.toFixed(1) + '" dur="' + dur.toFixed(0) + 's" begin="-' + (dur * ((i * 0.618 + 0.11) % 1)).toFixed(1) + 's" repeatCount="indefinite"/></g>'; }
-  $("tide").innerHTML = '<path d="M' + pts + ' L360 104 L0 104 Z" fill="var(--deep)"/>' + fish + '<path d="M' + pts + '" fill="none" stroke="var(--sea)" stroke-width="2" vector-effect="non-scaling-stroke"/>'
-    + '<circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="8.5" fill="var(--deep)"/><circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="6" fill="var(--sun)"/>';
+    fish += '<g class="fish" fill="var(--fish)"><path d="M-4 0Q1 -4.5 6 0Q1 4.5 -4 0Z M-3.5 0L-8 -3.5L-8 3.5Z"/><animateTransform attributeName="transform" type="translate" from="-12 ' + fy.toFixed(1) + '" to="372 ' + fy.toFixed(1) + '" dur="' + dur.toFixed(0) + 's" begin="-' + (dur * ((i * 0.618 + 0.11) % 1)).toFixed(1) + 's" repeatCount="indefinite"/></g>'; }
+  $("tide").innerHTML = '<path d="M' + pts + ' L360 104 L0 104 Z" class="deep" fill="var(--deep)"/>' + fish + '<path class="curve" d="M' + pts + '" fill="none" stroke="var(--sea)" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+    + '<circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="8.5" fill="var(--deep)"/><circle class="dot" cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="6" fill="var(--sun)"/>';
   // Words on the curve: "Now" with the height over the dot, and each high and low of today with its time, where they do not crowd.
   const at = f => Math.max(13, Math.min(87, f * 100)), mark = (f, yy, up, t) => '<span class="' + (up ? "up" : "dn") + '" style="left:' + at(f).toFixed(1) + '%;top:' + (yy / H * 100).toFixed(1) + '%">' + t + '</span>';
   let out = mark(fx(now), ny, true, "Now " + (tideAt(E, now) * 3.28084).toFixed(1).replace("-", "−") + " ft"), last = -99;
@@ -315,11 +321,11 @@ function render() {
   $("swell").textContent = cur.old >= 3 ? "Waves · " + cur.old + "h old" : cur.reef ? "Inside the " + IN(cur) + ", estimated" : "At shore, estimated";
   $("wind").textContent = cur.noWind ? "Wind –" : "Wind " + card(cur.dir) + " " + Math.round(cur.kn) + " kn";
   $("shore").textContent = "Open sea " + ft(cur.wave) + " · " + card(cur.from) + (cur.per == null ? "" : " " + Math.round(cur.per) + " s");
-  drawTide(E, now);
+  drawTide(E, now); if (WATER) WATER.fx();
   const tide = next ? (nowV * 3.28084).toFixed(1).replace("-", "−") + " ft " + (next.hi ? "rising" : "falling") + " · " + (next.hi ? "high " : "low ") + clock(next.t) : "–";
   const peak = Math.max(...cur.waves, 0.15);
   const dkey = t => new Date(t - OFF).toISOString().slice(0, 10), SIGN = { tide: "tide turning", light: "low light", moon: "moonrise or moonset" };
-  const span = w => (dkey(w.from) === dkey(now) ? "" : "tomorrow ") + clock(w.from) + " to " + clock(w.to) + " \u00b7 " + (w.n > 1 ? w.n + " of 3 \u00b7 " : "") + w.k.split(" ").map(k => SIGN[k]).join(", ");
+  const span = w => (dkey(w.from) === dkey(now) ? "" : "Tomorrow ") + clock(w.from) + " to " + clock(w.to) + "<small>" + w.n + " of 3: " + w.k.split(" ").map(k => SIGN[k]).join(", ") + "</small>";
   const off = officialNow(), al = off && Array.isArray(off.alerts) && off.alerts.length ? (off.alerts.find(a => /craft|marine|sea|surf|swell|wave|gale|storm|hurricane/i.test(a.text)) || off.alerts[0]) : null;
   const ftw = t => String(t || "").replace(/\b(feet|foot)\b/gi, "ft").replace(/\.$/, "");
   const sea = off && off.waves ? ((off.waves.match(/(\d+)\s*(?:to|-)\s*(\d+)\s*(?:feet|foot|ft)/i) || []).slice(1, 3).join(" to ") || "") : "";
@@ -327,15 +333,16 @@ function render() {
     (al ? '<div class="kv alertrow" role="alert"><span class="warn">\u26a0 ' + esc(String(al.text).replace(/^An?\s+/i, "").replace(/\s+(is|are|remains?)\s+in effect.*$/i, "")) + '</span><span class="why">' + esc([ftw(al.what), al.where].filter(Boolean).join(" \u00b7 ")) + '</span></div>' : "")
     + '<div class="kv"><span class="rate ' + cur.word + '">' + cur.word + '</span><span class="why">' + cur.why + '</span></div>'
     + '<div class="kv"><span class="k">Tide</span><span class="v">' + tide + '</span></div>'
-    + (BITE ? '<div class="kv"><span class="k">Bite signs</span><span class="v">' + (n => n + " of 3" + (n ? " · " + [BITE.tide && "tide turning", BITE.light && "low light", BITE.moon && "moonrise or moonset"].filter(Boolean).join(", ") : ""))([BITE.tide, BITE.light, BITE.moon].filter(Boolean).length) + (AHEAD && AHEAD.until ? " \u00b7 until " + clock(AHEAD.until) : "") + '</span></div>'
+    + (BITE ? '<div class="bite"><div class="kv"><span class="k">Bite signs now</span><span class="v">' + (s => s.length + " of 3" + (s.length ? "<small>" + s.map(k => SIGN[k]).join(", ") + (AHEAD && AHEAD.until ? ", until " + clock(AHEAD.until) : "") + "</small>" : ""))(["tide", "light", "moon"].filter(k => BITE[k])) + '</span></div>'
       + (AHEAD && AHEAD.next ? '<div class="kv"><span class="k">Next window</span><span class="v">' + span(AHEAD.next) + '</span></div>' : "")
-      + (AHEAD && AHEAD.best ? '<div class="kv"><span class="k">Best ahead</span><span class="v">' + span(AHEAD.best) + '</span></div>' : "") + (BITE.best ? '<div class="kv"><span class="k">Almanac</span><span class="v">Best day · moon between new and full</span></div>' : "") : "")
+      + (AHEAD && AHEAD.best ? '<div class="kv"><span class="k">Best ahead</span><span class="v">' + span(AHEAD.best) + '</span></div>' : "") + (BITE.best ? '<div class="kv"><span class="k">Almanac</span><span class="v">Best day<small>moon between new and full</small></span></div>' : "") + '</div>' : "")
     + '<div class="kv"><span class="k">Rain, next 6 h</span><span class="v">' + (cur.noWind ? "–" : cur.rain + "%") + '</span></div>'
     + '<div class="kv"><span class="k">Moon</span><span class="v">' + m.name + ' · ' + m.lit + '%</span></div>'
     + '<div class="kv"><span class="k">Rules now</span><span class="v">' + rulesNow(now) + '</span></div>'
     + '<div class="kv"><span class="k">Official</span><span class="v">' + (off ? (sea ? "Seas " + esc(sea) + " ft \u00b7 " : "") + (off.wind ? esc(ftw(off.wind)) + " \u00b7 " : "") + (al ? "" : "no alert \u00b7 ") : "") + '<a class="off" href="https://www.weather.gov.ky/forecast" target="_blank" rel="noopener">' + (off ? "weather.gov.ky" : "Sea forecast and warnings") + ' \u203a</a></span></div>'
     + '<div class="kv"><span class="k">Wind on this shore</span><span class="v">' + (cur.noWind ? "No wind data" : cur.shore[0].toUpperCase() + cur.shore.slice(1)) + '</span></div>'
     + '<div class="kv"><span class="k">Zone</span><span class="v">' + cur.zone + '</span></div>'
+    + (cur.getting ? '<div class="kv"><span class="k">Getting there</span><span class="v">' + cur.getting + '</span></div>' : "")
     + '<div class="links">' + (cur.area ? '<span class="pill">Area, no exact pin</span>' : '<a class="pill fill" href="' + route(cur) + '">Directions</a>') + '<button class="pill" id="zonemap">Zone map</button><button class="pill" id="near">' + (near ? near : "Nearest to me") + '</button></div>'
     + '<div class="box"><div class="cap"><span>' + (cur.reef ? 'Inside the ' + IN(cur) : 'At shore') + ', estimated, next 12 h</span><span>max ' + sf(peak) + '</span></div><div class="bars" role="img" aria-label="Estimated waves at the shore over the next 12 hours">' + cur.waves.map(v => '<i style="height:' + Math.max(4, v / peak * 44).toFixed(0) + 'px"></i>').join("") + '</div><div class="barlab">' + cur.waves.filter((_, i) => i % 3 === 0).map((_, k) => '<span>' + (k ? new Intl.DateTimeFormat("en-US", { hour: "numeric", timeZone: ZONE }).format(new Date(cur.t0 + k * 3 * 3600000)) : "Now") + '</span>').join("") + '</div></div>'
     + '<h2>Spots, best first. Tap one to put it on top; tap the top one to go back to the best.</h2>'
